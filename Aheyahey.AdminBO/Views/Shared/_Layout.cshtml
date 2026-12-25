@@ -1,11 +1,11 @@
-﻿@{
+@{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     // Albümler sayfası Sanatçılar menüsünün altında sayılır.
-    var section = controller == "Albums" ? "Artists" : controller;
+    var section = controller is "Albums" or "Genres" ? "Artists" : controller;
     var nav = new (string Label, string Icon, string? Controller, string? Action)[]
     {
         ("Genel Bakış", "grid", "Home", "Index"),
-        ("Sanatçılar", "disc", "Artists", "Index"),
+        ("Katalog", "disc", "Artists", "Index"),
         ("Şarkılar", "music", "Songs", "Index"),
         ("Medya", "upload", "Media", "Index"),
         ("Kullanıcılar", "users", "Users", "Index"),
@@ -72,6 +72,10 @@
         </ul>
     </nav>
 
+    <div id="bo-loading" role="status" hidden>
+        <span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        Veriler hazırlanıyor…
+    </div>
     <main id="icerik" class="bo-main" tabindex="-1">
         @RenderBody()
     </main>

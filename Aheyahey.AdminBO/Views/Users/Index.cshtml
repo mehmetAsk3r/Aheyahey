@@ -1,14 +1,15 @@
-@model ListPage<UserRow>
+@model ListPage<DtoLayer.Subscription.MemberDto>
 @{
+    var current = (int)ViewData["Page"]!;
+    var pages = (int)ViewData["Pages"]!;
     ViewData["Title"] = "Kullanıcılar";
 }
 <div class="bo-page-head">
     <div>
         <h1 class="bo-page-title">Kullanıcılar ve paketler</h1>
-        <p class="bo-page-lede">Her kullanıcının tek bir abonelik paketi vardır; yönetici rolü paket değişikliğinden etkilenmez.</p>
+        <p class="bo-page-lede">Paket değişikliği yönetim rollerini etkilemez. Aboneliği olmayan hesaplar listede ayrıca gösterilir.</p>
     </div>
     <div class="d-flex align-items-center gap-2 flex-wrap">
-        <partial name="_SampleChip" />
         <a class="btn bo-btn-ghost" asp-controller="History" asp-action="Index"><partial name="_Icon" model="@("history")" />Paket değişikliği geçmişi</a>
     </div>
 </div>
@@ -17,7 +18,7 @@
     <label class="bo-search">
         <span class="visually-hidden">Kullanıcı ara</span>
         <partial name="_Icon" model="@("search")" />
-        <input type="search" name="q" value="@Model.Query" placeholder="Ad veya e-posta ile ara" />
+        <input type="search" maxlength="256" name="q" value="@Model.Query" placeholder="Ad veya e-posta ile ara" />
     </label>
     <label class="visually-hidden" for="plan">Paket</label>
     <select class="form-select bo-select" id="plan" name="plan">
@@ -31,7 +32,13 @@
     <span class="bo-toolbar-meta">@Model.Items.Count / @Model.Total kullanıcı</span>
 </form>
 
-@if (Model.Items.Count == 0)
+@if (TempData["Notice"] is string notice) { <p class="bo-card p-3" role="status">@notice</p> }
+@if (TempData["Error"] is string error) { <p class="bo-field-error" role="alert">@error</p> }
+@if (ViewData["Error"] is string failure)
+{
+    <p class="bo-field-error" role="alert">@failure <a asp-action="Index" asp-route-q="@Model.Query">Yeniden dene</a></p>
+}
+else if (Model.Items.Count == 0)
 {
     <partial name="_EmptyState" model="@(Model.IsFiltered
         ? new EmptyState("search", "Filtre sonucu yok", "Seçtiğiniz arama ve paket filtresiyle eşleşen kullanıcı bulunamadı.", "Filtreleri temizle", Url.Action("Index"))
@@ -44,13 +51,13 @@ else
             <thead>
                 <tr><th scope="col">Ad</th><th scope="col">E-posta</th><th scope="col">Paket</th><th scope="col">Rol</th><th scope="col">Kayıt tarihi</th><th scope="col" class="text-end">İşlemler</th></tr>
             </thead>
-            <tbody>
+            <tbody class="bo-results">
                 @foreach (var u in Model.Items)
                 {
                     <tr>
                         <td><strong>@u.FullName</strong></td>
                         <td>@u.Email</td>
-                        <td><partial name="_Plan" model="u.Plan" /></td>
+                        <td>@if (u.Plan is PlanLevel level) { <partial name="_Plan" model="level" /> } else { <span class="bo-muted">Tekil paket yok</span> }</td>
                         <td>
                             @if (u.AdminRole is null)
                             {
@@ -63,11 +70,28 @@ else
                         </td>
                         <td class="bo-num">@u.RegisteredAt.ToString("dd.MM.yyyy")</td>
                         <td class="text-end">
-                            <a class="btn btn-sm bo-btn-ghost" asp-action="ChangePlan" asp-route-id="@u.Id">Paketi değiştir<span class="visually-hidden">: @u.FullName</span></a>
+                            @if (u.Plan.HasValue)
+                            {
+                                <a class="btn btn-sm bo-btn-ghost" asp-action="ChangePlan" asp-route-id="@u.Id">Paketi değiştir<span class="visually-hidden">: @u.FullName</span></a>
+                            }
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
+}
+@if (pages > 1)
+{
+    <nav class="bo-toolbar" aria-label="Kullanıcı sayfaları">
+        @if (current > 1)
+        {
+            <a class="btn bo-btn-ghost" asp-action="Index" asp-route-q="@Model.Query" asp-route-plan="@Model.Plan" asp-route-page="@(current - 1)">Önceki</a>
+        }
+        <span>@current / @pages</span>
+        @if (current < pages)
+        {
+            <a class="btn bo-btn-ghost" asp-action="Index" asp-route-q="@Model.Query" asp-route-plan="@Model.Plan" asp-route-page="@(current + 1)">Sonraki</a>
+        }
+    </nav>
 }

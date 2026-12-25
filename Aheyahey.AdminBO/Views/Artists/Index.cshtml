@@ -1,4 +1,5 @@
-@model ListPage<ArtistRow>
+@model DtoLayer.Common.PageResult<DtoLayer.Catalog.ArtistSummary>
+@{ var query = ViewData["Query"] as string; }
 @{
     ViewData["Title"] = "Sanatçılar";
 }
@@ -9,7 +10,7 @@
         <p class="bo-page-lede">Katalogdaki sanatçılar ve albüm, şarkı sayıları.</p>
     </div>
     <div class="d-flex align-items-center gap-2 flex-wrap">
-        <partial name="_SampleChip" />
+
         <a class="btn bo-btn-primary" asp-action="Create"><partial name="_Icon" model="@("plus")" />Sanatçı ekle</a>
     </div>
 </div>
@@ -18,15 +19,21 @@
     <label class="bo-search">
         <span class="visually-hidden">Sanatçı ara</span>
         <partial name="_Icon" model="@("search")" />
-        <input type="search" name="q" value="@Model.Query" placeholder="Sanatçı adı ile ara" />
+        <input type="search" maxlength="150" name="q" value="@query" placeholder="Sanatçı adı ile ara" />
     </label>
     <button class="btn bo-btn-ghost" type="submit">Ara</button>
-    <span class="bo-toolbar-meta">@Model.Items.Count / @Model.Total sanatçı</span>
+    <span class="bo-toolbar-meta">@Model.Items.Count / @Model.TotalCount sanatçı</span>
 </form>
 
-@if (Model.Items.Count == 0)
+@if (TempData["Notice"] is string notice) { <p class="bo-card p-3" role="status">@notice</p> }
+@if (TempData["Error"] is string error) { <p class="bo-field-error" role="alert">@error</p> }
+@if (ViewData["Error"] is string failure)
 {
-    <partial name="_EmptyState" model="@(Model.IsFiltered
+    <p class="bo-field-error" role="alert">@failure <a asp-action="Index" asp-route-q="@query">Yeniden dene</a></p>
+}
+else if (Model.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(!string.IsNullOrWhiteSpace(query)
         ? new EmptyState("search", "Eşleşen sanatçı yok", "Arama terimiyle eşleşen sanatçı bulunamadı.", "Aramayı temizle", Url.Action("Index"))
         : new EmptyState("inbox", "Henüz sanatçı yok", "İlk sanatçıyı ekleyerek kataloğu oluşturmaya başlayın.", "Sanatçı ekle", Url.Action("Create")))" />
 }
@@ -37,7 +44,7 @@ else
             <thead>
                 <tr><th scope="col">Sanatçı</th><th scope="col">Albüm</th><th scope="col">Şarkı</th><th scope="col" class="text-end">İşlemler</th></tr>
             </thead>
-            <tbody>
+            <tbody class="bo-results">
                 @foreach (var a in Model.Items)
                 {
                     var initials = string.Concat(a.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0]));
@@ -45,7 +52,7 @@ else
                         <td>
                             <div class="bo-cell-media">
                                 <span class="bo-avatar" aria-hidden="true">@initials</span>
-                                <div><strong>@a.Name</strong><small>@a.Note</small></div>
+                                <div><strong>@a.Name</strong><small>@a.FollowerCount takipçi</small></div>
                             </div>
                         </td>
                         <td class="@(a.AlbumCount == 0 ? "bo-muted" : null)">@a.AlbumCount</td>
@@ -53,13 +60,15 @@ else
                         <td class="text-end">
                             <div class="bo-row-actions">
                                 <a class="btn btn-sm bo-btn-ghost" asp-action="Edit" asp-route-id="@a.Id">Düzenle<span class="visually-hidden">: @a.Name</span></a>
-                                @if (a.AlbumCount > 0)
+                                @if (!a.CanDelete)
                                 {
-                                    <button class="btn btn-sm bo-btn-danger" type="button" disabled title="Albümü olan sanatçı silinemez">Sil<span class="visually-hidden">: @a.Name (albümü olduğu için silinemez)</span></button>
+                                    <button class="btn btn-sm bo-btn-danger" type="button" disabled title="Bağlı kaydı olan sanatçı silinemez">Sil<span class="visually-hidden">: @a.Name (bağlı kaydı olduğu için silinemez)</span></button>
                                 }
                                 else
                                 {
-                                    <button class="btn btn-sm bo-btn-danger" type="button" disabled title="Silme API bağlantısıyla gelecek">Sil<span class="visually-hidden">: @a.Name</span></button>
+                                    <form asp-action="Delete" asp-route-id="@a.Id" method="post" data-confirm="@a.Name sanatçısı silinsin mi?">
+                                        <button class="btn btn-sm bo-btn-danger" type="submit">Sil<span class="visually-hidden">: @a.Name</span></button>
+                                    </form>
                                 }
                             </div>
                         </td>
@@ -68,4 +77,19 @@ else
             </tbody>
         </table>
     </div>
+}
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="bo-toolbar" aria-label="Sanatçı sayfaları">
+        @if (Model.Page > 1)
+        {
+            <a class="btn bo-btn-ghost" asp-action="Index" asp-route-q="@query" asp-route-page="@(Model.Page - 1)">Önceki</a>
+        }
+        <span>@Model.Page / @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a class="btn bo-btn-ghost" asp-action="Index" asp-route-q="@query" asp-route-page="@(Model.Page + 1)">Sonraki</a>
+        }
+    </nav>
 }

@@ -18,6 +18,14 @@ public static class AdminRegistration
         });
         services.AddSingleton(TimeProvider.System);
         ApiConnection.Register(builder);
+        services.AddHttpContextAccessor();
+        services.AddScoped<Aheyahey.AdminBO.Services.Catalog.ArtistClient>();
+        services.AddScoped<Aheyahey.AdminBO.Services.Catalog.GenreClient>();
+        services.AddScoped<Aheyahey.AdminBO.Services.Identity.MemberClient>();
+        services.AddScoped<Aheyahey.AdminBO.Services.Management.DashboardClient>();
+        services.AddScoped<Aheyahey.AdminBO.Services.Catalog.SongClient>();
+        services.AddScoped<Aheyahey.AdminBO.Services.Catalog.MediaClient>();
+        services.AddScoped<Aheyahey.AdminBO.Services.Catalog.AlbumClient>();
         services.AddScoped<AdminAuthClient>();
         services.AddScoped<AdminCookieEvents>();
         services.AddAntiforgery(options =>

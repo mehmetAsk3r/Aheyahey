@@ -12,7 +12,7 @@
 }
 <a class="bo-back" asp-action="Index"><partial name="_Icon" model="@("arrow-left")" />Kullanıcılara dön</a>
 <div class="bo-form-grid">
-    <form class="bo-card bo-form" asp-action="ChangePlan" asp-route-id="@u.Id" method="post" data-plan-change data-current="@u.Plan">
+    <form class="bo-card bo-form" asp-action="ChangePlan" asp-route-id="@u.Id" method="post" data-confirm="@u.FullName için paketi değiştirip oturumları kapatmak istiyor musunuz?" data-plan-change data-current="@u.Plan">
         <div class="bo-form-head">
             <div>
                 <h1 class="bo-card-title bo-form-title">Paketi değiştir</h1>
@@ -23,7 +23,7 @@
         <div class="bo-user-card">
             <div><strong>@u.FullName</strong><small>@u.Email</small></div>
             <div class="d-flex gap-2 flex-wrap">
-                <partial name="_Plan" model="u.Plan" />
+                <partial name="_Plan" model="Model.Target" />
                 @if (u.AdminRole is not null)
                 {
                     <span class="bo-role"><partial name="_Icon" model="@("shield")" />@u.AdminRole</span>
@@ -52,10 +52,11 @@
             @if (u.AdminRole is not null) { <small class="bo-muted">Yönetici rolü korunur</small> }
         </div>
 
-        <partial name="_FormNotice" />
+        <input type="hidden" name="Expected" value="@u.Plan" />
+        <p class="bo-form-note">Değişiklik kaydedildiğinde kullanıcının tüm oturumları kapanır. Yeni paketle yeniden giriş yapması gerekir.</p>
         <div class="bo-form-actions">
             <a class="btn bo-btn-ghost" asp-action="Index">Vazgeç</a>
-            <button class="btn bo-btn-primary" type="submit" disabled>Değişikliği kaydet</button>
+            <button class="btn bo-btn-primary" type="submit">Değişikliği kaydet</button>
         </div>
     </form>
 </div>

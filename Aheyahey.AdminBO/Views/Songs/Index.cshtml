@@ -1,7 +1,9 @@
-@model ListPage<SongRow>
+@model ListPage<DtoLayer.Catalog.SongDto>
 @{
     ViewData["Title"] = "Şarkılar";
     var albums = (IReadOnlyList<Option>)ViewData["Albums"]!;
+    var current = (int)ViewData["Page"]!;
+    var pages = (int)ViewData["Pages"]!;
     var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
 }
 <div class="bo-page-head">
@@ -10,8 +12,7 @@
         <p class="bo-page-lede">Katalogdaki parçalar, en düşük erişim paketleri ve dinlenme sayıları.</p>
     </div>
     <div class="d-flex align-items-center gap-2 flex-wrap">
-        <partial name="_SampleChip" />
-        <a class="btn bo-btn-primary" asp-action="Create"><partial name="_Icon" model="@("plus")" />Şarkı ekle</a>
+        <a class="btn bo-btn-primary" asp-action="Create" asp-route-albumId="@Model.AlbumId"><partial name="_Icon" model="@("plus")" />Şarkı ekle</a>
     </div>
 </div>
 
@@ -19,7 +20,7 @@
     <label class="bo-search">
         <span class="visually-hidden">Şarkı ara</span>
         <partial name="_Icon" model="@("search")" />
-        <input type="search" name="q" value="@Model.Query" placeholder="Şarkı, albüm veya sanatçı ara" />
+        <input type="search" maxlength="200" name="q" value="@Model.Query" placeholder="Şarkı, albüm veya sanatçı ara" />
     </label>
     <label class="visually-hidden" for="albumId">Albüm</label>
     <select class="form-select bo-select" id="albumId" name="albumId">
@@ -41,7 +42,13 @@
     <span class="bo-toolbar-meta">@Model.Items.Count / @Model.Total şarkı</span>
 </form>
 
-@if (Model.Items.Count == 0)
+@if (TempData["Notice"] is string notice) { <p class="bo-card p-3" role="status">@notice</p> }
+@if (TempData["Error"] is string error) { <p class="bo-field-error" role="alert">@error</p> }
+@if (ViewData["Error"] is string failure)
+{
+    <p class="bo-field-error" role="alert">@failure <a asp-action="Index" asp-route-q="@Model.Query">Yeniden dene</a></p>
+}
+else if (Model.Items.Count == 0)
 {
     <partial name="_EmptyState" model="@(Model.IsFiltered
         ? new EmptyState("search", "Filtre sonucu yok", "Seçtiğiniz arama ve filtrelerle eşleşen şarkı bulunamadı.", "Filtreleri temizle", Url.Action("Index"))
@@ -57,7 +64,7 @@ else
                     <th scope="col">En düşük paket</th><th scope="col">Dinlenme</th><th scope="col" class="text-end">İşlemler</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="bo-results">
                 @foreach (var s in Model.Items)
                 {
                     <tr>
@@ -69,15 +76,34 @@ else
                         </td>
                         <td>@s.AlbumTitle</td>
                         <td>@s.ArtistName</td>
-                        <td class="bo-num">@s.Duration.ToString(@"mm\:ss")</td>
+                        <td class="bo-num">@($"{(int)s.Duration.TotalMinutes:00}:{s.Duration.Seconds:00}")</td>
                         <td><partial name="_Plan" model="s.RequiredLevel" /></td>
                         <td class="bo-num">@s.PlayCount.ToString("N0", tr)</td>
                         <td class="text-end">
+                            <div class="bo-row-actions">
                             <a class="btn btn-sm bo-btn-ghost" asp-action="Edit" asp-route-id="@s.Id">Düzenle<span class="visually-hidden">: @s.Title</span></a>
+                            <form asp-action="Delete" asp-route-id="@s.Id" method="post" data-confirm="@s.Title şarkısı silinsin mi?">
+                                <button class="btn btn-sm bo-btn-danger" type="submit">Sil<span class="visually-hidden">: @s.Title</span></button>
+                            </form>
+                            </div>
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
+}
+@if (pages > 1)
+{
+    <nav class="bo-toolbar" aria-label="Şarkı sayfaları">
+        @if (current > 1)
+        {
+            <a class="btn bo-btn-ghost" asp-action="Index" asp-route-q="@Model.Query" asp-route-albumId="@Model.AlbumId" asp-route-plan="@Model.Plan" asp-route-page="@(current - 1)">Önceki</a>
+        }
+        <span>@current / @pages</span>
+        @if (current < pages)
+        {
+            <a class="btn bo-btn-ghost" asp-action="Index" asp-route-q="@Model.Query" asp-route-albumId="@Model.AlbumId" asp-route-plan="@Model.Plan" asp-route-page="@(current + 1)">Sonraki</a>
+        }
+    </nav>
 }

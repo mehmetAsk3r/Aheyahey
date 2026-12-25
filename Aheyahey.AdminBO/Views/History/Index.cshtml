@@ -1,5 +1,7 @@
-@model ListPage<PlanChangeRow>
+@model ListPage<DtoLayer.Subscription.PlanEvent>
 @{
+    var current = (int)ViewData["Page"]!;
+    var pages = (int)ViewData["Pages"]!;
     ViewData["Title"] = "Geçmiş";
 }
 <div class="bo-page-head">
@@ -7,14 +9,13 @@
         <h1 class="bo-page-title">Paket değişikliği geçmişi</h1>
         <p class="bo-page-lede">Yöneticilerin yaptığı paket yükseltme ve düşürmeleri, en yeniden eskiye.</p>
     </div>
-    <partial name="_SampleChip" />
 </div>
 
 <form class="bo-toolbar" method="get" role="search">
     <label class="bo-search">
         <span class="visually-hidden">Kayıt ara</span>
         <partial name="_Icon" model="@("search")" />
-        <input type="search" name="q" value="@Model.Query" placeholder="Kullanıcı veya yönetici adı ara" />
+        <input type="search" maxlength="256" name="q" value="@Model.Query" placeholder="Kullanıcı veya yönetici adı ara" />
     </label>
     <label class="visually-hidden" for="plan">Paket</label>
     <select class="form-select bo-select" id="plan" name="plan">
@@ -28,7 +29,13 @@
     <span class="bo-toolbar-meta">@Model.Items.Count / @Model.Total kayıt</span>
 </form>
 
-@if (Model.Items.Count == 0)
+@if (TempData["Notice"] is string notice) { <p class="bo-card p-3" role="status">@notice</p> }
+@if (TempData["Error"] is string error) { <p class="bo-field-error" role="alert">@error</p> }
+@if (ViewData["Error"] is string failure)
+{
+    <p class="bo-field-error" role="alert">@failure <a asp-action="Index" asp-route-q="@Model.Query">Yeniden dene</a></p>
+}
+else if (Model.Items.Count == 0)
 {
     <partial name="_EmptyState" model="@(Model.IsFiltered
         ? new EmptyState("search", "Filtre sonucu yok", "Seçtiğiniz arama ve paket filtresiyle eşleşen kayıt bulunamadı.", "Filtreleri temizle", Url.Action("Index"))
@@ -39,9 +46,9 @@ else
     <div class="bo-table-wrap">
         <table class="bo-table">
             <thead>
-                <tr><th scope="col">Kullanıcı</th><th scope="col">Eski paket → yeni paket</th><th scope="col">Tarih ve saat</th><th scope="col">İşlemi yapan</th></tr>
+                <tr><th scope="col">Kullanıcı</th><th scope="col">Eski paket → yeni paket</th><th scope="col">Tarih ve saat (UTC)</th><th scope="col">İşlemi yapan</th></tr>
             </thead>
-            <tbody>
+            <tbody class="bo-results">
                 @foreach (var c in Model.Items)
                 {
                     <tr>
@@ -54,10 +61,24 @@ else
                             </span>
                         </td>
                         <td class="bo-num"><time datetime="@c.At.ToString("o")">@c.At.ToString("dd.MM.yyyy HH:mm")</time></td>
-                        <td><span class="bo-role"><partial name="_Icon" model="@("shield")" />@c.ChangedBy</span></td>
+                        <td><span class="bo-role"><partial name="_Icon" model="@("shield")" />@(c.ChangedBy ?? "Kaydedilmedi")</span></td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
+}
+@if (pages > 1)
+{
+    <nav class="bo-toolbar" aria-label="Geçmiş sayfaları">
+        @if (current > 1)
+        {
+            <a class="btn bo-btn-ghost" asp-action="Index" asp-route-q="@Model.Query" asp-route-plan="@Model.Plan" asp-route-page="@(current - 1)">Önceki</a>
+        }
+        <span>@current / @pages</span>
+        @if (current < pages)
+        {
+            <a class="btn bo-btn-ghost" asp-action="Index" asp-route-q="@Model.Query" asp-route-plan="@Model.Plan" asp-route-page="@(current + 1)">Sonraki</a>
+        }
+    </nav>
 }

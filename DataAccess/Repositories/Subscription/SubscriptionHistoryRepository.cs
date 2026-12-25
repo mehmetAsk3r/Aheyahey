@@ -11,6 +11,6 @@ internal sealed class SubscriptionHistoryRepository(AheyaheyContext context) : I
         await context.SubscriptionHistories.AsNoTracking()
             .Where(x => x.UserId == userId)
             .OrderByDescending(x => x.ChangedAt).ThenByDescending(x => x.Id)
-            .Select(x => new SubscriptionHistoryDto(x.Id, (int)x.PreviousLevel, (int)x.NewLevel, x.ChangedAt))
+            .Select(x => new SubscriptionHistoryDto(x.Id, (PlanLevel)x.PreviousLevel, (PlanLevel)x.NewLevel, x.ChangedAt))
             .ToListAsync(cancellationToken);
 }

@@ -5,7 +5,7 @@
 }
 <a class="bo-back" asp-action="Index"><partial name="_Icon" model="@("arrow-left")" />Sanatçılara dön</a>
 <div class="bo-form-grid">
-    <form class="bo-card bo-form" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+    <form class="bo-card bo-form" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post">
         <div class="bo-form-head">
             <div>
                 <h1 class="bo-card-title bo-form-title">@ViewData["Title"]</h1>
@@ -19,9 +19,14 @@
         <div class="bo-photo">
             <span class="bo-avatar is-lg" aria-hidden="true"><partial name="_Icon" model="@("mic")" /></span>
             <div>
-                <label class="form-label" for="photo">Sanatçı fotoğrafı</label>
-                <input class="form-control" id="photo" name="Photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help" />
-                <small id="photo-help" class="bo-help">JPG, PNG veya WEBP; en fazla 5 MB.</small>
+                <label class="form-label" asp-for="ImageAssetId">Medya kütüphanesi</label>
+                <select asp-for="ImageAssetId" class="form-select mb-2" asp-items="@(ViewData["Images"] as List<SelectListItem>)">
+                    <option value="">Görsel seçilmedi</option>
+                </select>
+                <small class="bo-help"><a asp-controller="Media" asp-action="Index">Görsel yükle</a> · Seçilen görsel HTTPS adresinden önce kullanılır.</small>
+                <label class="form-label" asp-for="ImageUrl">Sanatçı fotoğrafı (HTTPS adresi)</label>
+                <input class="form-control" asp-for="ImageUrl" type="url" maxlength="1024" placeholder="https://…" />
+                <span asp-validation-for="ImageUrl" class="bo-field-error"></span>
             </div>
         </div>
 
@@ -32,36 +37,32 @@
         </div>
         <div class="mb-3">
             <label asp-for="Bio" class="form-label">Biyografi</label>
-            <textarea asp-for="Bio" class="form-control" rows="4" maxlength="2000"></textarea>
+            <textarea asp-for="Bio" class="form-control" rows="4" maxlength="4000"></textarea>
             <span asp-validation-for="Bio" class="bo-field-error"></span>
         </div>
 
-        <partial name="_FormNotice" />
+
         <div class="bo-form-actions">
             <a class="btn bo-btn-ghost" asp-action="Index">Vazgeç</a>
-            <button class="btn bo-btn-primary" type="submit" disabled>@(isEdit ? "Sanatçıyı kaydet" : "Sanatçıyı ekle")</button>
+            <button class="btn bo-btn-primary" type="submit" disabled="@(ViewData["Images"] == null)">@(isEdit ? "Sanatçıyı kaydet" : "Sanatçıyı ekle")</button>
         </div>
     </form>
 
-    @if (isEdit)
+    @if (ViewData["Albums"] is List<DtoLayer.Catalog.ArtistAlbum> albums)
     {
         <aside class="bo-card bo-side">
             <h2 class="bo-card-title">Albümleri</h2>
-            @{ var albums = SampleData.Albums.Where(a => a.ArtistId == Model.Id).ToList(); }
             @if (albums.Count == 0)
             {
                 <p class="bo-card-sub">Bu sanatçının henüz albümü yok.</p>
             }
-            else
-            {
-                <ul class="bo-side-list">
-                    @foreach (var a in albums)
-                    {
-                        <li><a asp-controller="Albums" asp-action="Edit" asp-route-id="@a.Id">@a.Title</a><span class="bo-num bo-muted">@a.ReleaseYear</span></li>
-                    }
-                </ul>
-            }
-            <a class="btn btn-sm bo-btn-ghost mt-3" asp-controller="Albums" asp-action="Create" asp-route-artistId="@Model.Id"><partial name="_Icon" model="@("plus")" />Albüm ekle</a>
+            <ul class="bo-side-list">
+                @foreach (var album in albums)
+                {
+                    <li><a asp-controller="Albums" asp-action="Edit" asp-route-id="@album.Id">@album.Title</a> <span class="bo-num bo-muted">@album.ReleaseYear</span></li>
+                }
+            </ul>
+            <a class="btn bo-btn-ghost" asp-controller="Albums" asp-action="Create" asp-route-artistId="@Model.Id">Albüm ekle</a>
         </aside>
     }
 </div>

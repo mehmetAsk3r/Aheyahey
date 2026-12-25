@@ -1,3 +1,4 @@
+@model List<DtoLayer.Media.MediaItem>
 @{
     ViewData["Title"] = "Medya";
 }
@@ -13,7 +14,7 @@
         <span class="bo-rule-icon is-audio"><partial name="_Icon" model="@("file")" /></span>
         <div>
             <h2 class="bo-card-title">Ses dosyaları</h2>
-            <p class="bo-card-sub">MP3 veya AAC (M4A); en fazla 100 MB. Tarayıcıda oynatılabilen biçimler.</p>
+            <p class="bo-card-sub">MP3, AAC (M4A) veya FLAC; en fazla 100 MB. Tarayıcıda oynatılabilen biçimler.</p>
         </div>
     </div>
     <div class="bo-card bo-rule bo-span-6">
@@ -32,7 +33,7 @@
     <label class="btn bo-btn-primary">
         Dosya seç
         <input class="visually-hidden" type="file" multiple data-drop-input
-               accept=".mp3,.m4a,.aac,audio/mpeg,audio/aac,audio/mp4,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+               accept=".mp3,.m4a,.aac,.flac,audio/flac,audio/mpeg,audio/aac,audio/mp4,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
     </label>
 </div>
 
@@ -42,5 +43,30 @@
         <span class="bo-muted small" data-queue-count aria-live="polite">Kuyruk boş</span>
     </div>
     <ul class="bo-queue" data-queue></ul>
-    <p class="bo-form-note mt-3 mb-0"><partial name="_Icon" model="@("warning")" />Biçim ve boyut kontrolü tarayıcıda yapılır. Yükleme henüz API'ye bağlı değil.</p>
+    <div class="bo-form-actions">
+        <a asp-action="Index" class="btn bo-btn-ghost">Listeyi yenile</a>
+        <button type="button" class="btn bo-btn-primary" data-upload="@Url.Action("Upload")" disabled>Yüklemeyi başlat</button>
+    </div>
+    @Html.AntiForgeryToken()
+</section>
+
+<section class="bo-card mt-4">
+    <h2 class="bo-card-title">Medya kütüphanesi</h2>
+    @if (ViewData["Error"] is string error) { <p role="alert">@error</p> }
+    <div class="bo-table-wrap">
+        <table class="bo-table">
+            <thead><tr><th>Dosya</th><th>Tür</th><th>Boyut</th><th>Süre</th><th>Ortalama hız</th></tr></thead>
+            <tbody class="bo-results" data-library>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>#@item.Id · @item.Name</td><td>@item.ContentType</td>
+                    <td>@((item.Size / 1024d).ToString("N1")) KB</td>
+                    <td>@(item.Duration?.ToString(@"hh\:mm\:ss") ?? "—")</td>
+                    <td>@(item.Bitrate is int rate ? $"{rate} kbps" : "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 </section>

@@ -18,7 +18,7 @@ public static class ApiRegistration
         services.AddDataAccess(configuration.GetConnectionString("AheyaheyDb")
             ?? throw new InvalidOperationException("AheyaheyDb bağlantı ayarı bulunamadı."));
 
-        services.AddControllers();
+        services.AddInfrastructure();
         services.AddHealthChecks();
         services.AddOpenApi(options =>
         {
@@ -52,9 +52,16 @@ public static class ApiRegistration
         services.AddApiIdentity();
         services.AddJwtServices(configuration);
         services.AddSingleton(TimeProvider.System);
+        services.AddScoped<IArtistService, ArtistService>();
+        services.AddScoped<IGenreService, GenreService>();
+        services.AddScoped<SongAdminService>();
+        services.AddScoped<BusinessLayer.Services.Media.MediaService>();
+        services.AddScoped<IAlbumService, AlbumService>();
         services.AddScoped<ISongService, SongService>();
         services.AddScoped<IPlaylistService, PlaylistService>();
         services.AddScoped<ISubscriptionHistoryService, SubscriptionHistoryService>();
+        services.AddScoped<MemberService>();
+        services.AddScoped<BusinessLayer.Services.Management.DashboardService>();
         services.AddScoped<IMusicLicenseService, MusicLicenseService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IAnnouncementService, AnnouncementService>();

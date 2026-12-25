@@ -191,6 +191,9 @@ namespace DataAccess.Migrations
                     b.Property<int>("ArtistId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("CoverAssetId")
+                        .HasColumnType("int");
+
                     b.Property<string>("CoverImageUrl")
                         .HasMaxLength(1024)
                         .HasColumnType("nvarchar(1024)");
@@ -206,6 +209,8 @@ namespace DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ArtistId");
+
+                    b.HasIndex("CoverAssetId");
 
                     b.ToTable("Albums", null, t =>
                         {
@@ -225,6 +230,9 @@ namespace DataAccess.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
 
+                    b.Property<int?>("ImageAssetId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(1024)
                         .HasColumnType("nvarchar(1024)");
@@ -235,6 +243,8 @@ namespace DataAccess.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ImageAssetId");
 
                     b.ToTable("Artists", (string)null);
                 });
@@ -271,6 +281,9 @@ namespace DataAccess.Migrations
                     b.Property<int>("AlbumId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("AudioAssetId")
+                        .HasColumnType("int");
+
                     b.Property<string>("AudioUrl")
                         .IsRequired()
                         .HasMaxLength(1024)
@@ -295,6 +308,8 @@ namespace DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AlbumId");
+
+                    b.HasIndex("AudioAssetId");
 
                     b.ToTable("Songs", null, t =>
                         {
@@ -692,6 +707,9 @@ namespace DataAccess.Migrations
                     b.Property<DateTimeOffset?>("EndsAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<int?>("ImageAssetId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ImageUrl")
                         .IsRequired()
                         .HasMaxLength(1024)
@@ -710,6 +728,8 @@ namespace DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedById");
+
+                    b.HasIndex("ImageAssetId");
 
                     b.HasIndex("IsActive", "DisplayOrder");
 
@@ -753,6 +773,69 @@ namespace DataAccess.Migrations
                     b.HasIndex("UpdatedById");
 
                     b.ToTable("SystemSettings", (string)null);
+                });
+
+            modelBuilder.Entity("EntityLayer.Entities.Media.MediaAsset", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("Bitrate")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<TimeSpan?>("Duration")
+                        .HasColumnType("time");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("MediaType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("StoredFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("UploadedById")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique();
+
+                    b.HasIndex("UploadedById");
+
+                    b.ToTable("MediaAssets", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MediaAssets_Bitrate", "[Bitrate] IS NULL OR [Bitrate] > 0");
+
+                            t.HasCheckConstraint("CK_MediaAssets_Duration", "[Duration] IS NULL OR [Duration] > '00:00:00'");
+
+                            t.HasCheckConstraint("CK_MediaAssets_Size", "[FileSize] > 0 AND (([MediaType] = 1 AND [FileSize] <= 104857600) OR ([MediaType] = 2 AND [FileSize] <= 5242880))");
+                        });
                 });
 
             modelBuilder.Entity("EntityLayer.Entities.Subscription.SubscriptionHistory", b =>
@@ -909,7 +992,24 @@ namespace DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("EntityLayer.Entities.Media.MediaAsset", "CoverAsset")
+                        .WithMany()
+                        .HasForeignKey("CoverAssetId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Artist");
+
+                    b.Navigation("CoverAsset");
+                });
+
+            modelBuilder.Entity("EntityLayer.Entities.Catalog.Artist", b =>
+                {
+                    b.HasOne("EntityLayer.Entities.Media.MediaAsset", "ImageAsset")
+                        .WithMany()
+                        .HasForeignKey("ImageAssetId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ImageAsset");
                 });
 
             modelBuilder.Entity("EntityLayer.Entities.Catalog.Song", b =>
@@ -920,7 +1020,14 @@ namespace DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("EntityLayer.Entities.Media.MediaAsset", "AudioAsset")
+                        .WithMany()
+                        .HasForeignKey("AudioAssetId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Album");
+
+                    b.Navigation("AudioAsset");
                 });
 
             modelBuilder.Entity("EntityLayer.Entities.Catalog.SongArtist", b =>
@@ -1104,6 +1211,13 @@ namespace DataAccess.Migrations
                         .HasForeignKey("CreatedById")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("EntityLayer.Entities.Media.MediaAsset", "ImageAsset")
+                        .WithMany()
+                        .HasForeignKey("ImageAssetId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ImageAsset");
                 });
 
             modelBuilder.Entity("EntityLayer.Entities.Management.SystemSetting", b =>
@@ -1112,6 +1226,15 @@ namespace DataAccess.Migrations
                         .WithMany()
                         .HasForeignKey("UpdatedById")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("EntityLayer.Entities.Media.MediaAsset", b =>
+                {
+                    b.HasOne("DataAccess.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EntityLayer.Entities.Subscription.SubscriptionHistory", b =>

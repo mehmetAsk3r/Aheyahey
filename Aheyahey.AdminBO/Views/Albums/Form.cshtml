@@ -5,7 +5,7 @@
 }
 <a class="bo-back" asp-action="Index"><partial name="_Icon" model="@("arrow-left")" />Albümlere dön</a>
 <div class="bo-form-grid">
-    <form class="bo-card bo-form" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+    <form class="bo-card bo-form" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post">
         <div class="bo-form-head">
             <div>
                 <h1 class="bo-card-title bo-form-title">@ViewData["Title"]</h1>
@@ -19,9 +19,14 @@
         <div class="bo-photo">
             <span class="bo-thumb is-lg" aria-hidden="true"><partial name="_Icon" model="@("image")" /></span>
             <div>
-                <label class="form-label" for="cover">Albüm kapağı (kare önerilir)</label>
-                <input class="form-control" id="cover" name="Cover" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="cover-help" />
-                <small id="cover-help" class="bo-help">JPG, PNG veya WEBP; en fazla 5 MB.</small>
+                <label class="form-label" asp-for="CoverAssetId">Medya kütüphanesi</label>
+                <select asp-for="CoverAssetId" class="form-select mb-2" asp-items="@(ViewData["Images"] as List<SelectListItem>)">
+                    <option value="">Görsel seçilmedi</option>
+                </select>
+                <small class="bo-help"><a asp-controller="Media" asp-action="Index">Görsel yükle</a> · Seçilen görsel HTTPS adresinden önce kullanılır.</small>
+                <label class="form-label" asp-for="CoverImageUrl">Albüm kapağı (HTTPS adresi)</label>
+                <input asp-for="CoverImageUrl" class="form-control" type="url" maxlength="1024" placeholder="https://…" />
+                <span asp-validation-for="CoverImageUrl" class="bo-field-error"></span>
             </div>
         </div>
 
@@ -40,16 +45,29 @@
             </div>
             <div class="col-sm-4">
                 <label asp-for="ReleaseYear" class="form-label">Yayın yılı</label>
-                <input asp-for="ReleaseYear" class="form-control" inputmode="numeric" min="1900" max="2100" />
+                <input asp-for="ReleaseYear" class="form-control" inputmode="numeric" min="1" max="9999" />
                 <span asp-validation-for="ReleaseYear" class="bo-field-error"></span>
             </div>
         </div>
 
-        <partial name="_FormNotice" />
+        @if (Model.Artists.Count == 0 && ViewData.ModelState.IsValid)
+        {
+            <p class="bo-help">Önce <a asp-controller="Artists" asp-action="Create">sanatçı ekleyin</a>.</p>
+        }
         <div class="bo-form-actions">
             <a class="btn bo-btn-ghost" asp-action="Index">Vazgeç</a>
-            <button class="btn bo-btn-primary" type="submit" disabled>@(isEdit ? "Albümü kaydet" : "Albümü oluştur")</button>
+            <button class="btn bo-btn-primary" type="submit" disabled="@(Model.Artists.Count == 0 || ViewData["Images"] == null)">@(isEdit ? "Albümü kaydet" : "Albümü oluştur")</button>
         </div>
     </form>
+    @if (ViewData["Songs"] is List<string> songs)
+    {
+        <aside class="bo-card bo-side" id="songs">
+            <h2 class="bo-card-title">Şarkılar (@songs.Count)</h2>
+            @if (songs.Count == 0) { <p class="bo-card-sub">Bu albümde henüz şarkı yok.</p> }
+            <ul class="bo-side-list">
+                @foreach (var song in songs) { <li>@song</li> }
+            </ul>
+        </aside>
+    }
 </div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -7,19 +7,15 @@ namespace Aheyahey.AdminBO.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly TimeProvider _clock;
+        public IActionResult Index() => View();
 
-        public HomeController(TimeProvider clock)
+        [HttpGet]
+        public async Task<IActionResult> Statistics([FromServices] Services.Management.DashboardClient api, CancellationToken ct)
         {
-            _clock = clock;
+            var data = await api.GetAsync(ct);
+            if (data == null) return StatusCode(503);
+            return PartialView("_Statistics", new DashboardViewModel(data));
         }
-
-        // Örnek veri; AHE-059 istatistik ucu gelince API'den doldurulacak.
-        public IActionResult Index()
-        {
-            return View(DashboardViewModel.Sample(_clock.GetUtcNow()));
-        }
-
         public IActionResult Privacy()
         {
             return View();

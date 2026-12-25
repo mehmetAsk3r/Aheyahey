@@ -1,3 +1,4 @@
+using DtoLayer.Subscription;
 using System.ComponentModel.DataAnnotations;
 using Aheyahey.AdminBO.Models.Dashboard;
 
@@ -26,10 +27,12 @@ public sealed class ArtistForm
     [Required(ErrorMessage = "Sanatçı adı boş bırakılamaz."), StringLength(150)]
     public string Name { get; set; } = "";
 
-    [StringLength(2000)]
+    [StringLength(4000)]
     public string? Bio { get; set; }
 
+    [StringLength(1024)]
     public string? ImageUrl { get; set; }
+    public int? ImageAssetId { get; set; }
 }
 
 public sealed class AlbumForm
@@ -42,10 +45,12 @@ public sealed class AlbumForm
     [Required(ErrorMessage = "Bir sanatçı seçin.")]
     public int? ArtistId { get; set; }
 
-    [Range(1900, 2100, ErrorMessage = "Geçerli bir yıl girin.")]
+    [Required(ErrorMessage = "Yayın yılı girin."), Range(1, 9999, ErrorMessage = "Geçerli bir yıl girin.")]
     public int? ReleaseYear { get; set; }
 
+    [StringLength(1024)]
     public string? CoverImageUrl { get; set; }
+    public int? CoverAssetId { get; set; }
     public IReadOnlyList<Option> Artists { get; set; } = [];
 }
 
@@ -59,10 +64,11 @@ public sealed class SongForm
     [Required(ErrorMessage = "Bir albüm seçin.")]
     public int? AlbumId { get; set; }
 
-    [Required(ErrorMessage = "Süre girin."), RegularExpression(@"^\d{1,2}:[0-5]\d$", ErrorMessage = "Geçerli bir süre girin (ör. 03:45).")]
+    [Required(ErrorMessage = "Süre girin."), RegularExpression(@"^[0-9]{1,4}:[0-5][0-9]$", ErrorMessage = "Geçerli bir süre girin (ör. 03:45).")]
     public string Duration { get; set; } = "";
 
-    public string? AudioUrl { get; set; }
+    [Required(ErrorMessage = "Ses dosyası seçin.")]
+    public int? AudioAssetId { get; set; }
     public PlanLevel RequiredLevel { get; set; } = PlanLevel.Free;
     public List<int> GenreIds { get; set; } = [];
     public List<int> FeaturedArtistIds { get; set; } = [];
@@ -72,4 +78,4 @@ public sealed class SongForm
     public IReadOnlyList<Option> Artists { get; set; } = [];
 }
 
-public sealed record ChangePlanPage(UserRow User, PlanLevel Target);
+public sealed record ChangePlanPage(DtoLayer.Subscription.MemberDto User, PlanLevel Target);

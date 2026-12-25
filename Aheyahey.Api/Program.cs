@@ -7,6 +7,8 @@ builder.Services.AddApiServices(builder.Configuration);
 
 var app = builder.Build();
 await app.Services.SeedRolesAsync();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

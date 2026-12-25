@@ -1,19 +1,22 @@
 using Aheyahey.AdminBO.Models.Catalog;
-using Aheyahey.AdminBO.Models.Dashboard;
+using Aheyahey.AdminBO.Services.Identity;
+using DtoLayer.Subscription;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Aheyahey.AdminBO.Controllers;
 
-// Paket değişikliği geçmişi; örnek veriyle çalışır.
-public sealed class HistoryController : Controller
+public sealed class HistoryController(MemberClient api) : Controller
 {
-    public IActionResult Index(string? q, PlanLevel? plan)
+    [HttpGet]
+    public async Task<IActionResult> Index(string? q, PlanLevel? plan, int page = 1)
     {
-        var items = SampleData.PlanChanges
-            .Where(c => SampleData.Matches(q, c.UserName, c.ChangedBy))
-            .Where(c => plan is null || c.From == plan || c.To == plan)
-            .OrderByDescending(c => c.At)
-            .ToList();
-        return View(new ListPage<PlanChangeRow>(items, SampleData.PlanChanges.Count, q, plan));
+        if (!ModelState.IsValid || page < 1 || page > int.MaxValue / 100 || q?.Length > 256) return BadRequest();
+        var result = await api.ListAsync<PlanEvent>("/history", q, plan, page, HttpContext.RequestAborted);
+        if (result == null) ViewData["Error"] = "Liste alınamadı. Lütfen tekrar deneyin.";
+        if (result != null && page > 1 && result.Items.Count == 0)
+            return RedirectToAction(nameof(Index), new { q, plan });
+        ViewData["Page"] = page;
+        ViewData["Pages"] = result?.TotalPages ?? 0;
+        return View(new ListPage<PlanEvent>(result?.Items ?? [], result?.TotalCount ?? 0, q, plan));
     }
 }

@@ -2,6 +2,6 @@ namespace DtoLayer.Subscription;
 
 public sealed record SubscriptionHistoryDto(
     long Id,
-    int PreviousLevel,
-    int NewLevel,
+    PlanLevel PreviousLevel,
+    PlanLevel NewLevel,
     DateTimeOffset ChangedAt);

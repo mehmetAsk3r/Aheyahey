@@ -9,6 +9,8 @@ internal sealed class SongConfiguration : IEntityTypeConfiguration<Song>
     public void Configure(EntityTypeBuilder<Song> builder)
     {
         builder.HasKey(x => x.Id);
+        builder.HasOne(x => x.AudioAsset).WithMany().HasForeignKey(x => x.AudioAssetId)
+            .OnDelete(DeleteBehavior.Restrict);
         builder.ToTable("Songs", table =>
         {
             table.HasCheckConstraint("CK_Songs_Duration", "[Duration] > '00:00:00'");

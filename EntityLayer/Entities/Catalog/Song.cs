@@ -1,3 +1,4 @@
+using EntityLayer.Entities.Media;
 using EntityLayer.Entities.Library;
 using EntityLayer.Entities.Licensing;
 using EntityLayer.Enums;
@@ -7,6 +8,8 @@ namespace EntityLayer.Entities.Catalog;
 public sealed class Song
 {
     public int Id { get; set; }
+    public int? AudioAssetId { get; set; }
+    public MediaAsset? AudioAsset { get; set; }
     public required string Title { get; set; }
     public TimeSpan Duration { get; set; }
     // Relative storage key for protected media.

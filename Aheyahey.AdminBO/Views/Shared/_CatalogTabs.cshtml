@@ -2,4 +2,5 @@
 <nav class="bo-segment" aria-label="Katalog">
     <a asp-controller="Artists" asp-action="Index" class="@(Model == "Artists" ? "is-active" : null)" aria-current="@(Model == "Artists" ? "page" : null)">Sanatçılar</a>
     <a asp-controller="Albums" asp-action="Index" class="@(Model == "Albums" ? "is-active" : null)" aria-current="@(Model == "Albums" ? "page" : null)">Albümler</a>
+    <a asp-controller="Genres" asp-action="Index" class="@(Model == "Genres" ? "is-active" : null)" aria-current="@(Model == "Genres" ? "page" : null)">Türler</a>
 </nav>

@@ -1,8 +1,11 @@
+using EntityLayer.Entities.Media;
 namespace EntityLayer.Entities.Management;
 
 public sealed class Banner
 {
     public int Id { get; set; }
+    public int? ImageAssetId { get; set; }
+    public MediaAsset? ImageAsset { get; set; }
     public required string ImageUrl { get; set; }
     public required string AltText { get; set; }
     public string? TargetPath { get; set; }

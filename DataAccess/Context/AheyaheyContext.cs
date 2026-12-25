@@ -1,3 +1,4 @@
+using EntityLayer.Entities.Media;
 using DataAccess.Identity;
 using EntityLayer.Entities.Catalog;
 using EntityLayer.Entities.Communication;
@@ -14,6 +15,7 @@ namespace DataAccess.Context;
 public sealed class AheyaheyContext(DbContextOptions<AheyaheyContext> options)
     : IdentityDbContext<AppUser, AppRole, int>(options)
 {
+    public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
     public DbSet<Artist> Artists => Set<Artist>();
     public DbSet<Album> Albums => Set<Album>();
     public DbSet<Song> Songs => Set<Song>();

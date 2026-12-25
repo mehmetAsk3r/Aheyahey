@@ -1,0 +1,94 @@
+@model DtoLayer.Common.PageResult<DtoLayer.Catalog.GenreSummary>
+@{ var query = ViewData["Query"] as string; }
+@{
+    ViewData["Title"] = "Türler";
+}
+<partial name="_CatalogTabs" model="@("Genres")" />
+<div class="bo-page-head">
+    <div>
+        <h1 class="bo-page-title">Türler</h1>
+        <p class="bo-page-lede">Müzik türleri ve her türe bağlı şarkı sayısı.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+
+        <a class="btn bo-btn-primary" asp-action="Create"><partial name="_Icon" model="@("plus")" />Tür ekle</a>
+    </div>
+</div>
+
+<form class="bo-toolbar" method="get" role="search">
+    <label class="bo-search">
+        <span class="visually-hidden">Tür ara</span>
+        <partial name="_Icon" model="@("search")" />
+        <input type="search" maxlength="100" name="q" value="@query" placeholder="Tür adı ile ara" />
+    </label>
+    <button class="btn bo-btn-ghost" type="submit">Ara</button>
+    <span class="bo-toolbar-meta">@Model.Items.Count / @Model.TotalCount tür</span>
+</form>
+
+@if (TempData["Notice"] is string notice) { <p class="bo-card p-3" role="status">@notice</p> }
+@if (TempData["Error"] is string error) { <p class="bo-field-error" role="alert">@error</p> }
+@if (ViewData["Error"] is string failure)
+{
+    <p class="bo-field-error" role="alert">@failure <a asp-action="Index" asp-route-q="@query">Yeniden dene</a></p>
+}
+else if (Model.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(!string.IsNullOrWhiteSpace(query)
+        ? new EmptyState("search", "Eşleşen tür yok", "Arama terimiyle eşleşen tür bulunamadı.", "Aramayı temizle", Url.Action("Index"))
+        : new EmptyState("inbox", "Henüz tür yok", "İlk türü ekleyerek kataloğu oluşturmaya başlayın.", "Tür ekle", Url.Action("Create")))" />
+}
+else
+{
+    <div class="bo-table-wrap">
+        <table class="bo-table">
+            <thead>
+                <tr><th scope="col">Tür</th><th scope="col">Şarkı</th><th scope="col" class="text-end">İşlemler</th></tr>
+            </thead>
+            <tbody class="bo-results">
+                @foreach (var a in Model.Items)
+                {
+                    var initials = string.Concat(a.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0]));
+                    <tr>
+                        <td>
+                            <div class="bo-cell-media">
+                                <span class="bo-avatar" aria-hidden="true">@initials</span>
+                                <div><strong>@a.Name</strong></div>
+                            </div>
+                        </td>
+                        <td class="@(a.SongCount == 0 ? "bo-muted" : null)">@a.SongCount</td>
+                        <td class="text-end">
+                            <div class="bo-row-actions">
+                                <a class="btn btn-sm bo-btn-ghost" asp-action="Edit" asp-route-id="@a.Id">Düzenle<span class="visually-hidden">: @a.Name</span></a>
+                                @if (a.SongCount > 0)
+                                {
+                                    <button class="btn btn-sm bo-btn-danger" type="button" disabled title="Bağlı kaydı olan tür silinemez">Sil<span class="visually-hidden">: @a.Name (bağlı kaydı olduğu için silinemez)</span></button>
+                                }
+                                else
+                                {
+                                    <form asp-action="Delete" asp-route-id="@a.Id" method="post" data-confirm="@a.Name türü silinsin mi?">
+                                        <button class="btn btn-sm bo-btn-danger" type="submit">Sil<span class="visually-hidden">: @a.Name</span></button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="bo-toolbar" aria-label="Tür sayfaları">
+        @if (Model.Page > 1)
+        {
+            <a class="btn bo-btn-ghost" asp-action="Index" asp-route-q="@query" asp-route-page="@(Model.Page - 1)">Önceki</a>
+        }
+        <span>@Model.Page / @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a class="btn bo-btn-ghost" asp-action="Index" asp-route-q="@query" asp-route-page="@(Model.Page + 1)">Sonraki</a>
+        }
+    </nav>
+}

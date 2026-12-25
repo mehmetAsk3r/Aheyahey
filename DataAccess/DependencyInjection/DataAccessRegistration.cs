@@ -29,8 +29,12 @@ public static class DataAccessRegistration
     {
         services.AddDbContext<AheyaheyContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<ISongRepository, SongRepository>();
+        services.AddScoped<ISongAdminRepository, SongAdminRepository>();
+        services.AddScoped<BusinessLayer.Repositories.Media.IMediaRepository, DataAccess.Repositories.Media.MediaRepository>();
         services.AddScoped<IPlaylistRepository, PlaylistRepository>();
         services.AddScoped<ISubscriptionHistoryRepository, SubscriptionHistoryRepository>();
+        services.AddScoped<IMemberRepository, MemberRepository>();
+        services.AddScoped<BusinessLayer.Repositories.Management.IDashboardRepository, DataAccess.Repositories.Management.DashboardRepository>();
         services.AddScoped<IMusicLicenseRepository, MusicLicenseRepository>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IAuthRepository, AuthRepository>();
@@ -43,9 +47,12 @@ public static class DataAccessRegistration
     // Explicit registrations keep Identity and user-owned records outside generic CRUD.
     private static void AddCatalogCrud(this IServiceCollection services)
     {
-        services.AddScoped<IGenericRepository<Artist>, GenericRepository<Artist>>();
-        services.AddScoped<IGenericRepository<Album>, GenericRepository<Album>>();
-        services.AddScoped<IGenericRepository<Genre>, GenericRepository<Genre>>();
+        services.AddScoped<IArtistRepository, ArtistRepository>();
+        services.AddScoped<IGenericRepository<Artist>>(sp => sp.GetRequiredService<IArtistRepository>());
+        services.AddScoped<IAlbumRepository, AlbumRepository>();
+        services.AddScoped<IGenericRepository<Album>>(sp => sp.GetRequiredService<IAlbumRepository>());
+        services.AddScoped<IGenreRepository, GenreRepository>();
+        services.AddScoped<IGenericRepository<Genre>>(sp => sp.GetRequiredService<IGenreRepository>());
         services.AddScoped<IGenericRepository<SongGenre>, GenericRepository<SongGenre>>();
         services.AddScoped<IGenericRepository<SongArtist>, GenericRepository<SongArtist>>();
         services.AddScoped<IGenericRepository<Song>>(sp => sp.GetRequiredService<ISongRepository>());

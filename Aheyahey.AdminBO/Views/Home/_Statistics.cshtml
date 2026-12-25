@@ -1,0 +1,131 @@
+@using System.Globalization
+@using Aheyahey.AdminBO.Models.Dashboard
+@model DashboardViewModel
+@inject TimeProvider Clock
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var now = Clock.GetUtcNow();
+
+    string PlanClass(PlanLevel level) => "bo-plan-" + level.ToString().ToLowerInvariant();
+    string PlanIcon(PlanLevel level) => "plan-" + level.ToString().ToLowerInvariant();
+    string PlanColor(PlanLevel level) => $"var(--plan-{level.ToString().ToLowerInvariant()})";
+    string Ago(DateTimeOffset at)
+    {
+        var span = now - at;
+        if (span.TotalMinutes < 1) return "az önce";
+        if (span.TotalHours < 1) return $"{(int)span.TotalMinutes} dk önce";
+        if (span.TotalDays < 1) return $"{(int)span.TotalHours} sa önce";
+        return at.ToOffset(TimeSpan.FromHours(3)).ToString("d MMMM", tr);
+    }
+    // Paket dağılımı halkası: her paketin payı kadar conic-gradient dilimi.
+    var stops = new List<string>();
+    var cursor = 0m;
+    foreach (var share in Model.PlanShares)
+    {
+        var end = Model.TotalMembers == 0 ? 0 : cursor + share.Members * 100m / Model.TotalMembers;
+        stops.Add($"{PlanColor(share.Level)} {cursor.ToString("0.##", CultureInfo.InvariantCulture)}% {end.ToString("0.##", CultureInfo.InvariantCulture)}%");
+        cursor = end;
+    }
+    var peak = Math.Max(1L, Model.Data.Week.Max(d => d.Count));
+    var donut = Model.TotalMembers == 0 ? "var(--bo-raised)" : $"conic-gradient({string.Join(", ", stops)})";
+}
+
+
+<div class="bo-bento" data-statistics>
+    @foreach (var card in Model.Kpis)
+    {
+        <section class="bo-card bo-kpi bo-span-3">
+            <div class="bo-kpi-head">
+                <span>@card.Title</span><partial name="_Icon" model="card.Icon" />
+            </div>
+            <div class="bo-kpi-value" data-count="@card.Value">@card.Value.ToString("N0", tr)</div>
+            <a class="bo-kpi-foot" asp-controller="@card.Controller" asp-action="Index">Listeyi aç →</a>
+        </section>
+    }
+    <section class="bo-card bo-span-5" aria-labelledby="plan-title">
+        <h2 class="bo-card-title" id="plan-title">Paket dağılımı</h2>
+        <p class="bo-card-sub">Tek aboneliği olan @Model.TotalMembers.ToString("N0", tr) hesap</p>
+        <div class="bo-plan-wrap">
+            <div class="bo-donut bo-chart-in" style="background: @donut" role="img"
+                 aria-label="Üyelerin yüzde @Model.PaidPercent kadarı ücretli pakette">
+                <div class="bo-donut-hole">
+                    <span class="bo-donut-value">%@Model.PaidPercent</span>
+                    <span class="bo-donut-label">ücretli</span>
+                </div>
+            </div>
+            <ul class="bo-plan-list">
+                @foreach (var share in Model.PlanShares)
+                {
+                    <li>
+                        <span class="bo-plan @PlanClass(share.Level)">
+                            <partial name="_Icon" model="PlanIcon(share.Level)" />
+                            @share.Level
+                        </span>
+                        <span class="bo-plan-count">
+                            @share.Members.ToString("N0", tr) <small>(%@Model.SharePercent(share))</small>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+
+
+    <section class="bo-card bo-week" aria-labelledby="week-title">
+        <h2 class="bo-card-title" id="week-title">Son 7 günün dinlenmeleri</h2>
+        <p class="bo-card-sub">Türkiye saati · Bugün dahil @Model.Data.Week.Sum(x => x.Count).ToString("N0", tr) dinlenme</p>
+        <div class="bo-days">
+            @foreach (var day in Model.Data.Week)
+            {
+                var height = (day.Count * 100m / peak).ToString("0.##", CultureInfo.InvariantCulture);
+                <div class="bo-day" title="@day.Day.ToString("dd MMMM", tr) · @day.Count">
+                    <strong>@day.Count.ToString("N0", tr)</strong>
+                    <div class="bo-track"><div class="bo-fill" style="height:@(height)%" aria-hidden="true"></div></div>
+                    <span>@day.Day.ToString("dd MMM", tr)</span>
+                </div>
+            }
+        </div>
+    </section>
+    <section class="bo-card bo-kpi is-highlight bo-span-3">
+        <div class="bo-kpi-head">Bugünkü dinlenme <partial name="_Icon" model="@("chart")" /></div>
+        <div class="bo-kpi-value" data-count="@Model.Data.Week.Last().Count">@Model.Data.Week.Last().Count.ToString("N0", tr)</div>
+        <div class="bo-kpi-foot">Dün @Model.Data.Week[^2].Count.ToString("N0", tr)</div>
+        <small>Güncelleme · @Model.Data.AsOf.ToOffset(TimeSpan.FromHours(3)).ToString("HH:mm:ss") TSİ</small>
+    </section>
+    <section class="bo-card bo-ranking">
+        <h2 class="bo-card-title">En çok dinlenen 5 şarkı</h2>
+        @if (Model.Data.TopSongs.Count == 0)
+        {
+            <p class="bo-card-sub">Henüz dinlenme yok.</p>
+        }
+        <ol class="bo-side-list">
+        @foreach (var song in Model.Data.TopSongs)
+        {
+            <li>
+                <a asp-controller="Songs" asp-action="Edit" asp-route-id="@song.Id">@song.Title · @song.ArtistName</a>
+                <strong class="bo-num">@song.PlayCount.ToString("N0", tr)</strong>
+            </li>
+        }
+        </ol>
+    </section>
+    @foreach (var group in Model.Groups)
+    {
+        <section class="bo-card bo-span-4 bo-activity">
+            <div class="bo-activity-head">
+                <h2 class="bo-card-title">@group.Title</h2>
+                <a asp-controller="@group.Controller" asp-action="Index" aria-label="@group.Title listesini aç"><partial name="_Icon" model="group.Icon" /></a>
+            </div>
+            @if (group.Items.Count == 0) { <p class="bo-card-sub">Henüz kayıt yok.</p> }
+            <ul class="bo-activity-list">
+            @foreach (var item in group.Items)
+            {
+                <li><div>
+                    <p class="bo-activity-detail">@item.Detail</p>
+                    <time class="bo-activity-time" datetime="@item.At.ToString("o")">@Ago(item.At)</time>
+                </div></li>
+            }
+            </ul>
+        </section>
+    }
+</div>

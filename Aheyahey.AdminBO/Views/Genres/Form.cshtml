@@ -1,0 +1,28 @@
+@model GenreForm
+@{
+    var edit = Model.Id.HasValue;
+    ViewData["Title"] = edit ? "Türü düzenle" : "Tür ekle";
+}
+<a class="bo-back" asp-action="Index"><partial name="_Icon" model="@("arrow-left")" />Türlere dön</a>
+<div class="bo-form-grid">
+    <form class="bo-card bo-form" asp-action="@(edit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post">
+        <div class="bo-form-head">
+            <div>
+                <h1 class="bo-card-title bo-form-title">@ViewData["Title"]</h1>
+                <p class="bo-card-sub">Tür adı şarkıların listelendiği tüm ekranlarda kullanılır.</p>
+            </div>
+        </div>
+        <div asp-validation-summary="ModelOnly" class="bo-field-error"></div>
+        <input asp-for="Id" type="hidden" />
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Tür adı</label>
+            <input asp-for="Name" class="form-control" maxlength="100" placeholder="Örneğin Caz" />
+            <span asp-validation-for="Name" class="bo-field-error"></span>
+        </div>
+        <div class="bo-form-actions">
+            <a class="btn bo-btn-ghost" asp-action="Index">Vazgeç</a>
+            <button class="btn bo-btn-primary" type="submit">@(edit ? "Türü kaydet" : "Tür ekle")</button>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -31,16 +31,17 @@
             </div>
             <div class="col-sm-4">
                 <label asp-for="Duration" class="form-label">Süre (dd:ss)</label>
-                <input asp-for="Duration" class="form-control bo-num" placeholder="03:45" inputmode="numeric" />
+                <input asp-for="Duration" class="form-control bo-num" placeholder="03:45" inputmode="text" />
                 <span asp-validation-for="Duration" class="bo-field-error"></span>
             </div>
         </div>
         <div class="mb-3">
-            <label asp-for="AudioUrl" class="form-label">Ses dosyası</label>
-            <select asp-for="AudioUrl" class="form-select" aria-describedby="audio-help">
+            <label asp-for="AudioAssetId" class="form-label">Ses dosyası</label>
+            <select asp-for="AudioAssetId" asp-items="@(ViewData["Audio"] as List<SelectListItem>)" class="form-select" aria-describedby="audio-help">
                 <option value="">Medya kütüphanesinden seçin</option>
             </select>
-            <small id="audio-help" class="bo-help">Dosyaları önce <a asp-controller="Media" asp-action="Index">Medya</a> sayfasından yükleyin. Liste API bağlantısıyla dolacak.</small>
+            <span asp-validation-for="AudioAssetId" class="bo-field-error"></span>
+            <small id="audio-help" class="bo-help">Dosyaları önce <a asp-controller="Media" asp-action="Index">Medya</a> sayfasından yükleyin.</small>
         </div>
 
         <fieldset class="mb-3" data-plan-hint>
@@ -70,10 +71,10 @@
             <small id="multi-help" class="bo-help">Birden fazla seçim için Ctrl (Mac'te Cmd) tuşuna basılı tutun.</small>
         </div>
 
-        <partial name="_FormNotice" />
+
         <div class="bo-form-actions">
             <a class="btn bo-btn-ghost" asp-action="Index">Vazgeç</a>
-            <button class="btn bo-btn-primary" type="submit" disabled>@(isEdit ? "Değişiklikleri kaydet" : "Şarkıyı ekle")</button>
+            <button class="btn bo-btn-primary" type="submit" disabled="@(ViewData["Blocked"] is true)">@(isEdit ? "Değişiklikleri kaydet" : "Şarkıyı ekle")</button>
         </div>
     </form>
 </div>
