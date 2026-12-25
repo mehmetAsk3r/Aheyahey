@@ -1,0 +1,83 @@
+@model ListPage<SongRow>
+@{
+    ViewData["Title"] = "Şarkılar";
+    var albums = (IReadOnlyList<Option>)ViewData["Albums"]!;
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+}
+<div class="bo-page-head">
+    <div>
+        <h1 class="bo-page-title">Şarkılar</h1>
+        <p class="bo-page-lede">Katalogdaki parçalar, en düşük erişim paketleri ve dinlenme sayıları.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <partial name="_SampleChip" />
+        <a class="btn bo-btn-primary" asp-action="Create"><partial name="_Icon" model="@("plus")" />Şarkı ekle</a>
+    </div>
+</div>
+
+<form class="bo-toolbar" method="get" role="search">
+    <label class="bo-search">
+        <span class="visually-hidden">Şarkı ara</span>
+        <partial name="_Icon" model="@("search")" />
+        <input type="search" name="q" value="@Model.Query" placeholder="Şarkı, albüm veya sanatçı ara" />
+    </label>
+    <label class="visually-hidden" for="albumId">Albüm</label>
+    <select class="form-select bo-select" id="albumId" name="albumId">
+        <option value="">Tüm albümler</option>
+        @foreach (var o in albums)
+        {
+            <option value="@o.Id" selected="@(Model.AlbumId == o.Id)">@o.Text</option>
+        }
+    </select>
+    <label class="visually-hidden" for="plan">Paket</label>
+    <select class="form-select bo-select" id="plan" name="plan">
+        <option value="">Tüm paketler</option>
+        @foreach (var p in Enum.GetValues<PlanLevel>())
+        {
+            <option value="@p" selected="@(Model.Plan == p)">@p</option>
+        }
+    </select>
+    <button class="btn bo-btn-ghost" type="submit">Filtrele</button>
+    <span class="bo-toolbar-meta">@Model.Items.Count / @Model.Total şarkı</span>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(Model.IsFiltered
+        ? new EmptyState("search", "Filtre sonucu yok", "Seçtiğiniz arama ve filtrelerle eşleşen şarkı bulunamadı.", "Filtreleri temizle", Url.Action("Index"))
+        : new EmptyState("inbox", "Henüz şarkı yok", "İlk şarkıyı ekleyerek başlayın.", "Şarkı ekle", Url.Action("Create")))" />
+}
+else
+{
+    <div class="bo-table-wrap">
+        <table class="bo-table">
+            <thead>
+                <tr>
+                    <th scope="col">Şarkı</th><th scope="col">Albüm</th><th scope="col">Sanatçı</th><th scope="col">Süre</th>
+                    <th scope="col">En düşük paket</th><th scope="col">Dinlenme</th><th scope="col" class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="bo-cell-media">
+                                <span class="bo-thumb" aria-hidden="true"><partial name="_Icon" model="@("music")" /></span>
+                                <strong>@s.Title</strong>
+                            </div>
+                        </td>
+                        <td>@s.AlbumTitle</td>
+                        <td>@s.ArtistName</td>
+                        <td class="bo-num">@s.Duration.ToString(@"mm\:ss")</td>
+                        <td><partial name="_Plan" model="s.RequiredLevel" /></td>
+                        <td class="bo-num">@s.PlayCount.ToString("N0", tr)</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm bo-btn-ghost" asp-action="Edit" asp-route-id="@s.Id">Düzenle<span class="visually-hidden">: @s.Title</span></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,61 @@
+@model ChangePlanPage
+@{
+    ViewData["Title"] = "Paketi değiştir";
+    var u = Model.User;
+    var notes = new Dictionary<PlanLevel, string>
+    {
+        [PlanLevel.Free] = "Yalnızca Free şarkılar",
+        [PlanLevel.Standard] = "Free ve Standard şarkılar",
+        [PlanLevel.Premium] = "Diamond dışındaki tüm şarkılar",
+        [PlanLevel.Diamond] = "Tüm şarkılar"
+    };
+}
+<a class="bo-back" asp-action="Index"><partial name="_Icon" model="@("arrow-left")" />Kullanıcılara dön</a>
+<div class="bo-form-grid">
+    <form class="bo-card bo-form" asp-action="ChangePlan" asp-route-id="@u.Id" method="post" data-plan-change data-current="@u.Plan">
+        <div class="bo-form-head">
+            <div>
+                <h1 class="bo-card-title bo-form-title">Paketi değiştir</h1>
+                <p class="bo-card-sub">Bir kullanıcının aynı anda yalnızca bir abonelik paketi olabilir.</p>
+            </div>
+        </div>
+
+        <div class="bo-user-card">
+            <div><strong>@u.FullName</strong><small>@u.Email</small></div>
+            <div class="d-flex gap-2 flex-wrap">
+                <partial name="_Plan" model="u.Plan" />
+                @if (u.AdminRole is not null)
+                {
+                    <span class="bo-role"><partial name="_Icon" model="@("shield")" />@u.AdminRole</span>
+                }
+            </div>
+        </div>
+
+        <fieldset class="mb-3">
+            <legend class="form-label">Yeni paket</legend>
+            <div class="bo-plan-rows">
+                @foreach (var p in Enum.GetValues<PlanLevel>())
+                {
+                    var key = p.ToString().ToLowerInvariant();
+                    <label class="bo-plan-row bo-plan-@key">
+                        <input type="radio" name="Target" value="@p" checked="@(Model.Target == p)" />
+                        <span class="bo-plan"><partial name="_Icon" model="@("plan-" + key)" />@p</span>
+                        <span class="bo-plan-row-note">@(p == u.Plan ? "Mevcut paket" : notes[p])</span>
+                    </label>
+                }
+            </div>
+        </fieldset>
+
+        <div class="bo-summary" aria-live="polite">
+            <span class="bo-muted">Değişiklik özeti</span>
+            <strong data-plan-summary>@(Model.Target == u.Plan ? "Paket değişmiyor" : $"{u.Plan} → {Model.Target}")</strong>
+            @if (u.AdminRole is not null) { <small class="bo-muted">Yönetici rolü korunur</small> }
+        </div>
+
+        <partial name="_FormNotice" />
+        <div class="bo-form-actions">
+            <a class="btn bo-btn-ghost" asp-action="Index">Vazgeç</a>
+            <button class="btn bo-btn-primary" type="submit" disabled>Değişikliği kaydet</button>
+        </div>
+    </form>
+</div>

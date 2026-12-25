@@ -1,0 +1,4 @@
+@model PlanLevel
+@* Paket rozeti: simge + metin, yalnızca renge dayanmaz. *@
+@{ var key = Model.ToString().ToLowerInvariant(); }
+<span class="bo-plan is-pill bo-plan-@key"><partial name="_Icon" model="@("plan-" + key)" />@Model</span>

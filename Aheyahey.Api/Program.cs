@@ -1,5 +1,6 @@
 using Aheyahey.Api.DependencyInjection;
 using DataAccess.Identity;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApiServices(builder.Configuration);
@@ -11,6 +12,7 @@ await app.Services.SeedRolesAsync();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference(options => options.WithTitle("Aheyahey API"));
 }
 
 app.UseHttpsRedirection();

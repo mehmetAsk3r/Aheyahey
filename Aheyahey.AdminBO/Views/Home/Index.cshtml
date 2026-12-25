@@ -1,16 +1,160 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using System.Globalization
+@using Aheyahey.AdminBO.Models.Dashboard
+@model DashboardViewModel
+@inject Aheyahey.Shared.ApiConnection Api
+@inject TimeProvider Clock
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var now = Clock.GetUtcNow();
+
+    string PlanClass(PlanLevel level) => "bo-plan-" + level.ToString().ToLowerInvariant();
+    string PlanIcon(PlanLevel level) => "plan-" + level.ToString().ToLowerInvariant();
+    string PlanColor(PlanLevel level) => $"var(--plan-{level.ToString().ToLowerInvariant()})";
+    string Ago(DateTimeOffset at)
+    {
+        var span = now - at;
+        if (span.TotalMinutes < 1) return "az önce";
+        if (span.TotalHours < 1) return $"{(int)span.TotalMinutes} dk önce";
+        if (span.TotalDays < 1) return $"{(int)span.TotalHours} sa önce";
+        return at.ToLocalTime().ToString("d MMMM", tr);
+    }
+    string ActivityIcon(ActivityKind kind) => kind switch
+    {
+        ActivityKind.Registration => "user-plus",
+        ActivityKind.PlanChange => "swap",
+        _ => "upload"
+    };
+
+    // Paket dağılımı halkası: her paketin payı kadar conic-gradient dilimi.
+    var stops = new List<string>();
+    var cursor = 0m;
+    foreach (var share in Model.PlanShares)
+    {
+        var end = Model.TotalMembers == 0 ? 0 : cursor + share.Members * 100m / Model.TotalMembers;
+        stops.Add($"{PlanColor(share.Level)} {cursor.ToString("0.##", CultureInfo.InvariantCulture)}% {end.ToString("0.##", CultureInfo.InvariantCulture)}%");
+        cursor = end;
+    }
+    var donut = $"conic-gradient({string.Join(", ", stops)})";
 }
 
-@inject Aheyahey.Shared.ApiConnection Api
 @if (!await Api.IsAvailableAsync(Context.RequestAborted))
 {
-    <div class="alert alert-warning" role="alert">
-        API bağlantısı kurulamadı. Lütfen biraz sonra tekrar deneyin.
+    <div class="bo-alert" role="alert">
+        <partial name="_Icon" model="@("warning")" />
+        <span>API'ye ulaşılamıyor. API projesinin çalıştığını kontrol edip sayfayı yenileyin.</span>
     </div>
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="bo-page-head">
+    <div>
+        <h1 class="bo-page-title">Genel Bakış</h1>
+        <p class="bo-page-lede">Katalog, günlük dinlenme ve abonelik dağılımının anlık özeti.</p>
+    </div>
+    @if (Model.IsSample)
+    {
+        <span class="bo-chip" title="İstatistik ucu (AHE-059) gelene kadar örnek veri gösteriliyor.">
+            <span class="bo-chip-dot" aria-hidden="true"></span>
+            Örnek veri gösteriliyor
+        </span>
+    }
+</div>
+
+<div class="bo-bento">
+    @foreach (var kpi in Model.Kpis)
+    {
+        var up = kpi.ChangePercent >= 0;
+        <section class="bo-card bo-kpi bo-span-3 @(kpi.Highlight ? "is-highlight" : null)" aria-label="@kpi.Title">
+            <div class="bo-kpi-head">
+                <span>@kpi.Title</span>
+                <partial name="_Icon" model="kpi.Icon" />
+            </div>
+            <div class="bo-kpi-value">@kpi.Value.ToString("N0", tr)</div>
+            <div class="bo-kpi-foot">
+                <span class="bo-trend @(up ? "is-up" : "is-down")">
+                    <partial name="_Icon" model="@(up ? "arrow-up" : "arrow-down")" />
+                    <span class="visually-hidden">@(up ? "Artış" : "Düşüş")</span>
+                    %@Math.Abs(kpi.ChangePercent).ToString("0.0", tr)
+                </span>
+                <span>@kpi.ComparedTo</span>
+            </div>
+        </section>
+    }
+
+    <section class="bo-card bo-span-5" aria-labelledby="plan-title">
+        <h2 class="bo-card-title" id="plan-title">Paket dağılımı</h2>
+        <p class="bo-card-sub">@Model.TotalMembers.ToString("N0", tr) üyenin abonelik paketine göre dağılımı</p>
+        <div class="bo-plan-wrap">
+            <div class="bo-donut" style="background: @donut" role="img"
+                 aria-label="Üyelerin yüzde @Model.PaidPercent kadarı ücretli pakette">
+                <div class="bo-donut-hole">
+                    <span class="bo-donut-value">%@Model.PaidPercent</span>
+                    <span class="bo-donut-label">ücretli</span>
+                </div>
+            </div>
+            <ul class="bo-plan-list">
+                @foreach (var share in Model.PlanShares)
+                {
+                    <li>
+                        <span class="bo-plan @PlanClass(share.Level)">
+                            <partial name="_Icon" model="PlanIcon(share.Level)" />
+                            @share.Level
+                        </span>
+                        <span class="bo-plan-count">
+                            @share.Members.ToString("N0", tr) <small>(%@Model.SharePercent(share))</small>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+
+    <section class="bo-card bo-span-4" aria-labelledby="top-title">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h2 class="bo-card-title" id="top-title">En çok dinlenen</h2>
+            <span class="bo-plan is-pill @PlanClass(Model.TopSong.RequiredLevel)" title="Dinlemek için gereken en düşük paket">
+                <partial name="_Icon" model="PlanIcon(Model.TopSong.RequiredLevel)" />
+                @Model.TopSong.RequiredLevel
+            </span>
+        </div>
+        <div class="bo-top-song">
+            <div class="bo-cover" aria-hidden="true"><partial name="_Icon" model="@("music")" /></div>
+            <div>
+                <p class="bo-song-title">@Model.TopSong.Title</p>
+                <p class="bo-song-meta">@Model.TopSong.ArtistName, @Model.TopSong.AlbumTitle albümü</p>
+            </div>
+        </div>
+        <div class="bo-song-plays">
+            <strong>@Model.TopSong.PlayCount.ToString("N0", tr)</strong>
+            <span>toplam dinlenme</span>
+        </div>
+    </section>
+
+    <section class="bo-card bo-span-3 bo-activity" aria-labelledby="activity-title">
+        <div class="bo-activity-head">
+            <h2 class="bo-card-title" id="activity-title">Son işlemler</h2>
+        </div>
+        @if (Model.Activities.Count == 0)
+        {
+            <p class="bo-card-sub mt-3">Henüz kayıtlı işlem yok. Kayıtlar, paket değişiklikleri ve yüklemeler burada listelenir.</p>
+        }
+        else
+        {
+            <ul class="bo-activity-list">
+                @foreach (var item in Model.Activities)
+                {
+                    <li>
+                        <span class="bo-activity-icon is-@item.Kind.ToString().ToLowerInvariant()">
+                            <partial name="_Icon" model="ActivityIcon(item.Kind)" />
+                        </span>
+                        <div>
+                            <p class="bo-activity-title">@item.Title</p>
+                            <p class="bo-activity-detail">@item.Detail</p>
+                            <time class="bo-activity-time" datetime="@item.At.ToString("o")">@Ago(item.At)</time>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
 </div>

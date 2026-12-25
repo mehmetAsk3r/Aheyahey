@@ -47,6 +47,12 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
         roles = User.FindAll(ClaimTypes.Role).Select(x => x.Value)
     });
 
+    [HttpGet("admin-session")]
+    [Authorize(Policy = "AdminOnly")]
+    public ActionResult<AdminSessionDto> AdminSession() =>
+        new AdminSessionDto(User.FindFirstValue(ClaimTypes.NameIdentifier)!, User.Identity!.Name!,
+            User.FindAll(ClaimTypes.Role).Select(x => x.Value).ToArray());
+
     [HttpPost("logout")]
     [Authorize]
     public async Task<IActionResult> Logout()

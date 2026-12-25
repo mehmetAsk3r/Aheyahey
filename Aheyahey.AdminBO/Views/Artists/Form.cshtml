@@ -1,0 +1,68 @@
+@model ArtistForm
+@{
+    var isEdit = Model.Id is not null;
+    ViewData["Title"] = isEdit ? "Sanatçıyı düzenle" : "Sanatçı ekle";
+}
+<a class="bo-back" asp-action="Index"><partial name="_Icon" model="@("arrow-left")" />Sanatçılara dön</a>
+<div class="bo-form-grid">
+    <form class="bo-card bo-form" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+        <div class="bo-form-head">
+            <div>
+                <h1 class="bo-card-title bo-form-title">@ViewData["Title"]</h1>
+                <p class="bo-card-sub">Sanatçının adı, fotoğrafı ve kısa biyografisi.</p>
+            </div>
+            @if (isEdit) { <span class="bo-badge">@Model.Name</span> }
+        </div>
+        <div asp-validation-summary="ModelOnly" class="bo-field-error"></div>
+        <input asp-for="Id" type="hidden" />
+
+        <div class="bo-photo">
+            <span class="bo-avatar is-lg" aria-hidden="true"><partial name="_Icon" model="@("mic")" /></span>
+            <div>
+                <label class="form-label" for="photo">Sanatçı fotoğrafı</label>
+                <input class="form-control" id="photo" name="Photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help" />
+                <small id="photo-help" class="bo-help">JPG, PNG veya WEBP; en fazla 5 MB.</small>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Sanatçı adı</label>
+            <input asp-for="Name" class="form-control" maxlength="150" />
+            <span asp-validation-for="Name" class="bo-field-error"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Bio" class="form-label">Biyografi</label>
+            <textarea asp-for="Bio" class="form-control" rows="4" maxlength="2000"></textarea>
+            <span asp-validation-for="Bio" class="bo-field-error"></span>
+        </div>
+
+        <partial name="_FormNotice" />
+        <div class="bo-form-actions">
+            <a class="btn bo-btn-ghost" asp-action="Index">Vazgeç</a>
+            <button class="btn bo-btn-primary" type="submit" disabled>@(isEdit ? "Sanatçıyı kaydet" : "Sanatçıyı ekle")</button>
+        </div>
+    </form>
+
+    @if (isEdit)
+    {
+        <aside class="bo-card bo-side">
+            <h2 class="bo-card-title">Albümleri</h2>
+            @{ var albums = SampleData.Albums.Where(a => a.ArtistId == Model.Id).ToList(); }
+            @if (albums.Count == 0)
+            {
+                <p class="bo-card-sub">Bu sanatçının henüz albümü yok.</p>
+            }
+            else
+            {
+                <ul class="bo-side-list">
+                    @foreach (var a in albums)
+                    {
+                        <li><a asp-controller="Albums" asp-action="Edit" asp-route-id="@a.Id">@a.Title</a><span class="bo-num bo-muted">@a.ReleaseYear</span></li>
+                    }
+                </ul>
+            }
+            <a class="btn btn-sm bo-btn-ghost mt-3" asp-controller="Albums" asp-action="Create" asp-route-artistId="@Model.Id"><partial name="_Icon" model="@("plus")" />Albüm ekle</a>
+        </aside>
+    }
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

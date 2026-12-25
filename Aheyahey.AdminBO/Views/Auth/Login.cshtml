@@ -1,0 +1,40 @@
+@model string
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="tr" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yönetici girişi · Aheyahey</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body class="bo bo-login">
+    <main>
+        <div class="bo-brand">
+            <span class="bo-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" />
+                </svg>
+            </span>
+            <span class="bo-brand-name">Aheyahey</span>
+        </div>
+        <h1>Yönetici girişi</h1>
+        @if (!string.IsNullOrEmpty(Model))
+        {
+            <p role="alert">@Model</p>
+        }
+        <form asp-controller="Auth" asp-action="Login" method="post">
+            <input name="returnUrl" type="hidden" value="@ViewData["ReturnUrl"]" />
+            <label for="user">Kullanıcı adı veya e-posta</label>
+            <input id="user" name="UserNameOrEmail" autocomplete="username" maxlength="256" required />
+            <label for="password">Parola</label>
+            <input id="password" name="Password" type="password" autocomplete="current-password" maxlength="128" required />
+            <button type="submit">Giriş yap</button>
+        </form>
+    </main>
+</body>
+</html>

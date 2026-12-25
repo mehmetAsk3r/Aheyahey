@@ -1,0 +1,10 @@
+@model EmptyState
+<div class="bo-empty">
+    <span class="bo-empty-icon"><partial name="_Icon" model="Model.Icon" /></span>
+    <h2 class="bo-empty-title">@Model.Title</h2>
+    <p class="bo-empty-text">@Model.Text</p>
+    @if (Model.ActionText is not null)
+    {
+        <a class="btn bo-btn-ghost" href="@Model.ActionUrl">@Model.ActionText</a>
+    }
+</div>

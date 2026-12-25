@@ -46,6 +46,6 @@ public sealed class ApiConnection(IHttpClientFactory factory)
         app.MapGet("/health/api", async (ApiConnection api, CancellationToken ct) =>
             await api.IsAvailableAsync(ct)
                 ? Results.Text("API bağlantısı hazır.")
-                : Results.Text("API bağlantısı kurulamadı.", statusCode: 503));
+                : Results.Text("API bağlantısı kurulamadı.", statusCode: 503)).AllowAnonymous();
     }
 }

@@ -1,4 +1,5 @@
 using Aheyahey.AdminBO.Models;
+using Aheyahey.AdminBO.Models.Dashboard;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
@@ -6,16 +7,17 @@ namespace Aheyahey.AdminBO.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
+        private readonly TimeProvider _clock;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(TimeProvider clock)
         {
-            _logger = logger;
+            _clock = clock;
         }
 
+        // Örnek veri; AHE-059 istatistik ucu gelince API'den doldurulacak.
         public IActionResult Index()
         {
-            return View();
+            return View(DashboardViewModel.Sample(_clock.GetUtcNow()));
         }
 
         public IActionResult Privacy()

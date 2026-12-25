@@ -1,0 +1,46 @@
+@{
+    ViewData["Title"] = "Medya";
+}
+<div class="bo-page-head">
+    <div>
+        <h1 class="bo-page-title">Medya yükleme</h1>
+        <p class="bo-page-lede">Ses dosyalarını ve albüm, sanatçı görsellerini kataloğa yükleyin.</p>
+    </div>
+</div>
+
+<div class="bo-bento mb-4">
+    <div class="bo-card bo-rule bo-span-6">
+        <span class="bo-rule-icon is-audio"><partial name="_Icon" model="@("file")" /></span>
+        <div>
+            <h2 class="bo-card-title">Ses dosyaları</h2>
+            <p class="bo-card-sub">MP3 veya AAC (M4A); en fazla 100 MB. Tarayıcıda oynatılabilen biçimler.</p>
+        </div>
+    </div>
+    <div class="bo-card bo-rule bo-span-6">
+        <span class="bo-rule-icon is-image"><partial name="_Icon" model="@("image")" /></span>
+        <div>
+            <h2 class="bo-card-title">Kapak ve fotoğraflar</h2>
+            <p class="bo-card-sub">JPG, PNG veya WEBP; en fazla 5 MB.</p>
+        </div>
+    </div>
+</div>
+
+<div class="bo-drop" data-drop>
+    <span class="bo-empty-icon"><partial name="_Icon" model="@("upload")" /></span>
+    <h2 class="bo-empty-title">Dosyaları buraya sürükleyip bırakın</h2>
+    <p class="bo-empty-text">Birden fazla dosyayı aynı anda kuyruğa ekleyebilirsiniz.</p>
+    <label class="btn bo-btn-primary">
+        Dosya seç
+        <input class="visually-hidden" type="file" multiple data-drop-input
+               accept=".mp3,.m4a,.aac,audio/mpeg,audio/aac,audio/mp4,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+    </label>
+</div>
+
+<section class="bo-card mt-4" aria-labelledby="queue-title">
+    <div class="bo-activity-head">
+        <h2 class="bo-card-title" id="queue-title">Dosya kuyruğu</h2>
+        <span class="bo-muted small" data-queue-count aria-live="polite">Kuyruk boş</span>
+    </div>
+    <ul class="bo-queue" data-queue></ul>
+    <p class="bo-form-note mt-3 mb-0"><partial name="_Icon" model="@("warning")" />Biçim ve boyut kontrolü tarayıcıda yapılır. Yükleme henüz API'ye bağlı değil.</p>
+</section>

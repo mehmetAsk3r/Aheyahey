@@ -1,0 +1,80 @@
+@model SongForm
+@{
+    var isEdit = Model.Id is not null;
+    ViewData["Title"] = isEdit ? "Şarkıyı düzenle" : "Şarkı ekle";
+}
+<a class="bo-back" asp-action="Index"><partial name="_Icon" model="@("arrow-left")" />Şarkılara dön</a>
+<div class="bo-form-grid">
+    <form class="bo-card bo-form" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post">
+        <div class="bo-form-head">
+            <div>
+                <h1 class="bo-card-title bo-form-title">@ViewData["Title"]</h1>
+                <p class="bo-card-sub">Şarkı bilgileri, ses dosyası ve hangi paketlerin dinleyebileceği.</p>
+            </div>
+            @if (isEdit) { <span class="bo-badge">@Model.Title</span> }
+        </div>
+        <div asp-validation-summary="ModelOnly" class="bo-field-error"></div>
+        <input asp-for="Id" type="hidden" />
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">Şarkı adı</label>
+            <input asp-for="Title" class="form-control" maxlength="200" />
+            <span asp-validation-for="Title" class="bo-field-error"></span>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-8">
+                <label asp-for="AlbumId" class="form-label">Albüm</label>
+                <select asp-for="AlbumId" class="form-select" asp-items="@(new SelectList(Model.Albums, "Id", "Text"))">
+                    <option value="">Albüm seçin</option>
+                </select>
+                <span asp-validation-for="AlbumId" class="bo-field-error"></span>
+            </div>
+            <div class="col-sm-4">
+                <label asp-for="Duration" class="form-label">Süre (dd:ss)</label>
+                <input asp-for="Duration" class="form-control bo-num" placeholder="03:45" inputmode="numeric" />
+                <span asp-validation-for="Duration" class="bo-field-error"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="AudioUrl" class="form-label">Ses dosyası</label>
+            <select asp-for="AudioUrl" class="form-select" aria-describedby="audio-help">
+                <option value="">Medya kütüphanesinden seçin</option>
+            </select>
+            <small id="audio-help" class="bo-help">Dosyaları önce <a asp-controller="Media" asp-action="Index">Medya</a> sayfasından yükleyin. Liste API bağlantısıyla dolacak.</small>
+        </div>
+
+        <fieldset class="mb-3" data-plan-hint>
+            <legend class="form-label">En düşük erişim paketi</legend>
+            <div class="bo-plan-options">
+                @foreach (var p in Enum.GetValues<PlanLevel>())
+                {
+                    var key = p.ToString().ToLowerInvariant();
+                    <label class="bo-plan-option bo-plan-@key">
+                        <input type="radio" name="RequiredLevel" value="@p" checked="@(Model.RequiredLevel == p)" />
+                        <span class="bo-plan"><partial name="_Icon" model="@("plan-" + key)" />@p</span>
+                    </label>
+                }
+            </div>
+            <p class="bo-plan-hint" aria-live="polite" data-plan-hint-text></p>
+        </fieldset>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label asp-for="GenreIds" class="form-label">Türler</label>
+                <select asp-for="GenreIds" class="form-select" multiple size="4" asp-items="@(new MultiSelectList(Model.Genres, "Id", "Text"))" aria-describedby="multi-help"></select>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="FeaturedArtistIds" class="form-label">Konuk sanatçılar</label>
+                <select asp-for="FeaturedArtistIds" class="form-select" multiple size="4" asp-items="@(new MultiSelectList(Model.Artists, "Id", "Text"))" aria-describedby="multi-help"></select>
+            </div>
+            <small id="multi-help" class="bo-help">Birden fazla seçim için Ctrl (Mac'te Cmd) tuşuna basılı tutun.</small>
+        </div>
+
+        <partial name="_FormNotice" />
+        <div class="bo-form-actions">
+            <a class="btn bo-btn-ghost" asp-action="Index">Vazgeç</a>
+            <button class="btn bo-btn-primary" type="submit" disabled>@(isEdit ? "Değişiklikleri kaydet" : "Şarkıyı ekle")</button>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

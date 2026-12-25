@@ -1,0 +1,31 @@
+.bo.bo-login {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 1.25rem;
+    background: radial-gradient(ellipse at top, #192038, transparent 60%), var(--bo-bg);
+}
+.bo-login main {
+    width: min(100%, 26rem);
+    padding: clamp(1.5rem, 6vw, 2.5rem);
+    background: var(--bo-surface);
+    border: 1px solid var(--bo-line);
+    border-radius: var(--bo-radius-lg);
+    box-shadow: 0 20px 70px #0004;
+}
+.bo-login h1 { font-size: 1.65rem; margin: 2rem 0 1.5rem; font-weight: 700; }
+.bo-login label { display: block; color: var(--bo-muted); font-size: .9rem; }
+.bo-login input:not([type=hidden]), .bo-login button {
+    display: block;
+    width: 100%;
+    border-radius: 12px;
+    background: var(--bo-raised);
+    border: 1px solid var(--bo-line);
+    color: var(--bo-text);
+    padding: .8rem 1rem;
+    margin: .45rem 0 1.25rem;
+}
+.bo-login button { background: var(--bo-accent); margin: 1.75rem 0 0; font-weight: 600; color: white; }
+.bo-login button:hover { filter: brightness(1.1); }
+.bo-login :focus-visible { outline: 2px solid #88adff; outline-offset: 3px; }
+.bo-login [role=alert] { color: #ffaaa7; }

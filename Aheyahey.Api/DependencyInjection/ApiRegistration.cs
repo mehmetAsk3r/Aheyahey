@@ -6,6 +6,8 @@ using BusinessLayer.Services.Licensing;
 using BusinessLayer.Services.Management;
 using BusinessLayer.Services.Subscription;
 using DataAccess.DependencyInjection;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.OpenApi.Models;
 
 namespace Aheyahey.Api.DependencyInjection;
 
@@ -18,7 +20,35 @@ public static class ApiRegistration
 
         services.AddControllers();
         services.AddHealthChecks();
-        services.AddOpenApi();
+        services.AddOpenApi(options =>
+        {
+            options.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Components ??= new OpenApiComponents();
+                document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT"
+                };
+                return Task.CompletedTask;
+            });
+            options.AddOperationTransformer((operation, context, _) =>
+            {
+                var metadata = context.Description.ActionDescriptor.EndpointMetadata;
+                if (metadata.OfType<IAuthorizeData>().Any() && !metadata.OfType<IAllowAnonymous>().Any())
+                {
+                    operation.Security.Add(new OpenApiSecurityRequirement
+                    {
+                        [new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+                        }] = Array.Empty<string>()
+                    });
+                }
+                return Task.CompletedTask;
+            });
+        });
         services.AddApiIdentity();
         services.AddJwtServices(configuration);
         services.AddSingleton(TimeProvider.System);

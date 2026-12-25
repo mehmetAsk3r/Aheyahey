@@ -1,0 +1,55 @@
+@model AlbumForm
+@{
+    var isEdit = Model.Id is not null;
+    ViewData["Title"] = isEdit ? "Albümü düzenle" : "Albüm ekle";
+}
+<a class="bo-back" asp-action="Index"><partial name="_Icon" model="@("arrow-left")" />Albümlere dön</a>
+<div class="bo-form-grid">
+    <form class="bo-card bo-form" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+        <div class="bo-form-head">
+            <div>
+                <h1 class="bo-card-title bo-form-title">@ViewData["Title"]</h1>
+                <p class="bo-card-sub">Albüm adı, sanatçısı, yayın yılı ve kapağı.</p>
+            </div>
+            @if (isEdit) { <span class="bo-badge">@Model.Title</span> }
+        </div>
+        <div asp-validation-summary="ModelOnly" class="bo-field-error"></div>
+        <input asp-for="Id" type="hidden" />
+
+        <div class="bo-photo">
+            <span class="bo-thumb is-lg" aria-hidden="true"><partial name="_Icon" model="@("image")" /></span>
+            <div>
+                <label class="form-label" for="cover">Albüm kapağı (kare önerilir)</label>
+                <input class="form-control" id="cover" name="Cover" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="cover-help" />
+                <small id="cover-help" class="bo-help">JPG, PNG veya WEBP; en fazla 5 MB.</small>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">Albüm adı</label>
+            <input asp-for="Title" class="form-control" maxlength="200" />
+            <span asp-validation-for="Title" class="bo-field-error"></span>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-8">
+                <label asp-for="ArtistId" class="form-label">Sanatçı</label>
+                <select asp-for="ArtistId" class="form-select" asp-items="@(new SelectList(Model.Artists, "Id", "Text"))">
+                    <option value="">Sanatçı seçin</option>
+                </select>
+                <span asp-validation-for="ArtistId" class="bo-field-error"></span>
+            </div>
+            <div class="col-sm-4">
+                <label asp-for="ReleaseYear" class="form-label">Yayın yılı</label>
+                <input asp-for="ReleaseYear" class="form-control" inputmode="numeric" min="1900" max="2100" />
+                <span asp-validation-for="ReleaseYear" class="bo-field-error"></span>
+            </div>
+        </div>
+
+        <partial name="_FormNotice" />
+        <div class="bo-form-actions">
+            <a class="btn bo-btn-ghost" asp-action="Index">Vazgeç</a>
+            <button class="btn bo-btn-primary" type="submit" disabled>@(isEdit ? "Albümü kaydet" : "Albümü oluştur")</button>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

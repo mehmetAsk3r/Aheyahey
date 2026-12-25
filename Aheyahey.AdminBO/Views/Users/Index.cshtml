@@ -1,0 +1,73 @@
+@model ListPage<UserRow>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+}
+<div class="bo-page-head">
+    <div>
+        <h1 class="bo-page-title">Kullanıcılar ve paketler</h1>
+        <p class="bo-page-lede">Her kullanıcının tek bir abonelik paketi vardır; yönetici rolü paket değişikliğinden etkilenmez.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <partial name="_SampleChip" />
+        <a class="btn bo-btn-ghost" asp-controller="History" asp-action="Index"><partial name="_Icon" model="@("history")" />Paket değişikliği geçmişi</a>
+    </div>
+</div>
+
+<form class="bo-toolbar" method="get" role="search">
+    <label class="bo-search">
+        <span class="visually-hidden">Kullanıcı ara</span>
+        <partial name="_Icon" model="@("search")" />
+        <input type="search" name="q" value="@Model.Query" placeholder="Ad veya e-posta ile ara" />
+    </label>
+    <label class="visually-hidden" for="plan">Paket</label>
+    <select class="form-select bo-select" id="plan" name="plan">
+        <option value="">Tüm paketler</option>
+        @foreach (var p in Enum.GetValues<PlanLevel>())
+        {
+            <option value="@p" selected="@(Model.Plan == p)">@p</option>
+        }
+    </select>
+    <button class="btn bo-btn-ghost" type="submit">Filtrele</button>
+    <span class="bo-toolbar-meta">@Model.Items.Count / @Model.Total kullanıcı</span>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(Model.IsFiltered
+        ? new EmptyState("search", "Filtre sonucu yok", "Seçtiğiniz arama ve paket filtresiyle eşleşen kullanıcı bulunamadı.", "Filtreleri temizle", Url.Action("Index"))
+        : new EmptyState("inbox", "Henüz kullanıcı yok", "Kullanıcılar kayıt oldukça burada listelenir."))" />
+}
+else
+{
+    <div class="bo-table-wrap">
+        <table class="bo-table">
+            <thead>
+                <tr><th scope="col">Ad</th><th scope="col">E-posta</th><th scope="col">Paket</th><th scope="col">Rol</th><th scope="col">Kayıt tarihi</th><th scope="col" class="text-end">İşlemler</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model.Items)
+                {
+                    <tr>
+                        <td><strong>@u.FullName</strong></td>
+                        <td>@u.Email</td>
+                        <td><partial name="_Plan" model="u.Plan" /></td>
+                        <td>
+                            @if (u.AdminRole is null)
+                            {
+                                <span class="bo-muted">—<span class="visually-hidden">Rol yok</span></span>
+                            }
+                            else
+                            {
+                                <span class="bo-role"><partial name="_Icon" model="@("shield")" />@u.AdminRole</span>
+                            }
+                        </td>
+                        <td class="bo-num">@u.RegisteredAt.ToString("dd.MM.yyyy")</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm bo-btn-ghost" asp-action="ChangePlan" asp-route-id="@u.Id">Paketi değiştir<span class="visually-hidden">: @u.FullName</span></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

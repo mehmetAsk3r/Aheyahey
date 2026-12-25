@@ -1,47 +1,97 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    // Albümler sayfası Sanatçılar menüsünün altında sayılır.
+    var section = controller == "Albums" ? "Artists" : controller;
+    var nav = new (string Label, string Icon, string? Controller, string? Action)[]
+    {
+        ("Genel Bakış", "grid", "Home", "Index"),
+        ("Sanatçılar", "disc", "Artists", "Index"),
+        ("Şarkılar", "music", "Songs", "Index"),
+        ("Medya", "upload", "Media", "Index"),
+        ("Kullanıcılar", "users", "Users", "Index"),
+        ("Geçmiş", "history", "History", "Index")
+    };
+    var userName = User.Identity?.IsAuthenticated == true ? User.Identity.Name : null;
+}
+<!DOCTYPE html>
+<html lang="tr" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Aheyahey.AdminBO</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] · Aheyahey Yönetim</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Aheyahey.AdminBO.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Aheyahey.AdminBO</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+<body class="bo">
+    <a class="bo-skip" href="#icerik">İçeriğe geç</a>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Aheyahey.AdminBO - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <header class="bo-topbar">
+        <a class="bo-brand" asp-controller="Home" asp-action="Index">
+            <span class="bo-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" />
+                </svg>
+            </span>
+            <span class="bo-brand-name">Aheyahey</span>
+            <span class="bo-brand-sub">Yönetim Paneli</span>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <div class="bo-user">
+                <span class="bo-user-name text-truncate" style="max-width: 24vw">@userName</span>
+                <span class="bo-user-role">@(User.IsInRole("SuperAdmin") ? "SuperAdmin" : "Admin")</span>
+            </div>
+            <form asp-controller="Auth" asp-action="Logout" method="post">
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" type="submit">Çıkış</button>
+            </form>
         </div>
-    </footer>
+    </header>
+
+    <nav class="bo-rail" aria-label="Ana menü">
+        <ul>
+            @foreach (var item in nav)
+            {
+                var active = item.Controller == section;
+                <li>
+                    @if (item.Controller is null)
+                    {
+                        <span class="bo-rail-link is-soon" aria-disabled="true" title="@item.Label (yakında)">
+                            <partial name="_Icon" model="item.Icon" />
+                            <span class="visually-hidden">@item.Label, yakında</span>
+                        </span>
+                    }
+                    else
+                    {
+                        <a class="bo-rail-link @(active ? "is-active" : null)" asp-controller="@item.Controller" asp-action="@item.Action"
+                           title="@item.Label" aria-current="@(active ? "page" : null)">
+                            <partial name="_Icon" model="item.Icon" />
+                            <span class="visually-hidden">@item.Label</span>
+                        </a>
+                    }
+                </li>
+            }
+        </ul>
+    </nav>
+
+    <main id="icerik" class="bo-main" tabindex="-1">
+        @RenderBody()
+    </main>
+
+    <nav class="bo-tabbar" aria-label="Ana menü">
+        @foreach (var item in nav)
+        {
+            var active = item.Controller == section;
+            if (item.Controller is null)
+            {
+                <span class="bo-tab is-soon" aria-disabled="true" title="Yakında">@item.Label</span>
+            }
+            else
+            {
+                <a class="bo-tab @(active ? "is-active" : null)" asp-controller="@item.Controller" asp-action="@item.Action"
+                   aria-current="@(active ? "page" : null)">@item.Label</a>
+            }
+        }
+    </nav>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
