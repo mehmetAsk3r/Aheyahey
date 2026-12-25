@@ -1,0 +1,16 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+@inject Aheyahey.Shared.ApiConnection Api
+@if (!await Api.IsAvailableAsync(Context.RequestAborted))
+{
+    <div class="alert alert-warning" role="alert">
+        API bağlantısı kurulamadı. Lütfen biraz sonra tekrar deneyin.
+    </div>
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div>
