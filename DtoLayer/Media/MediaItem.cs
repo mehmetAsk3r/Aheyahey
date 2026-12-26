@@ -1,5 +1,7 @@
 namespace DtoLayer.Media;
 
+public sealed record MediaOption(int Id, string Name);
+
 public sealed record MediaItem(int Id, string Name, string ContentType, long Size, TimeSpan? Duration,
     int? Bitrate, DateTimeOffset CreatedAt)
 {

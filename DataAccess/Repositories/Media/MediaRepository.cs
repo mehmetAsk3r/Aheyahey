@@ -15,6 +15,11 @@ internal sealed class MediaRepository(AheyaheyContext context) : GenericReposito
             .Select(m => new MediaItem(m.Id, m.OriginalFileName, m.ContentType, m.FileSize, m.Duration, m.Bitrate, m.CreatedAt))
             .ToListAsync(ct);
 
+    public Task<List<MediaOption>> OptionsAsync(bool audio, CancellationToken ct) =>
+        Query.Where(m => m.MediaType == (audio ? MediaType.Audio : MediaType.Image))
+            .OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id)
+            .Select(m => new MediaOption(m.Id, m.OriginalFileName)).ToListAsync(ct);
+
     public Task<bool> IsImageAsync(int id, CancellationToken ct) =>
         Query.AnyAsync(m => m.Id == id && m.MediaType == MediaType.Image, ct);
 }

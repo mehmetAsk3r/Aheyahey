@@ -14,9 +14,10 @@ public sealed class MediaClient(IHttpClientFactory factory, IHttpContextAccessor
 
     public async Task<List<SelectListItem>?> OptionsAsync(bool audio, CancellationToken ct)
     {
-        var items = await ListAsync(ct);
-        return items?.Where(x => x.ContentType.StartsWith(audio ? "audio/" : "image/", StringComparison.Ordinal))
-            .Select(x => new SelectListItem($"{x.Name} (#{x.Id})", x.Id.ToString())).ToList();
+        using var response = await SendAsync(HttpMethod.Get, $"/options?audio={audio}", ct);
+        if (!response.IsSuccessStatusCode) return null;
+        var items = await response.Content.ReadFromJsonAsync<List<MediaOption>>(ct);
+        return items?.Select(x => new SelectListItem($"{x.Name} (#{x.Id})", x.Id.ToString())).ToList();
     }
 
     public async Task<HttpResponseMessage> UploadAsync(IFormFile file, CancellationToken ct)

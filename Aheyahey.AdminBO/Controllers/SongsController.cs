@@ -66,13 +66,15 @@ public sealed class SongsController(SongClient api, AlbumClient albums, GenreCli
         using var options = await genres.SendAsync(HttpMethod.Get, "/options", ct);
         var audio = await media.OptionsAsync(true, ct);
         ViewData["Audio"] = audio;
-        if (!artists.IsSuccessStatusCode || !options.IsSuccessStatusCode || audio == null || form.Albums.Count == 0 || audio.Count == 0)
+        if (!artists.IsSuccessStatusCode || !options.IsSuccessStatusCode || audio == null)
         {
             ViewData["Blocked"] = true;
-            ModelState.AddModelError("", "Listeleri kontrol edin. Kayıt için bir albüm ve ses dosyası gerekir.");
+            ModelState.AddModelError("", "Seçenekler yüklenemedi. Sayfayı yenileyin.");
         }
         else
         {
+            if (form.Albums.Count == 0 || audio.Count == 0)
+                ViewData["Blocked"] = true;
             form.Artists = (await artists.Content.ReadFromJsonAsync<List<ArtistChoice>>(ct))!
                 .Select(a => new Option(a.Id, a.Name)).ToList();
             form.Genres = (await options.Content.ReadFromJsonAsync<List<GenreChoice>>(ct))!

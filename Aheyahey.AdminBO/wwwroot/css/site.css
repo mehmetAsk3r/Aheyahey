@@ -589,3 +589,27 @@ a.bo-rail-link:hover { background: var(--bo-raised); color: var(--bo-text); }
 @keyframes bo-rise { from { transform:scaleY(0); } }
 @keyframes bo-ring-text { from { transform:rotate(18deg); } }
 @keyframes bo-ring { from { opacity:0; transform:scale(.85) rotate(-18deg); } }
+/* Dar ekranlarda tüm menü bağlantıları kaydırmadan erişilebilir. */
+@media (max-width: 575.98px) {
+  .bo-topbar { padding-inline: .75rem; }
+  .bo-topbar > .d-flex { gap: .5rem !important; min-width: 0; }
+  .bo-brand { gap: .4rem; }
+  .bo-tabbar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: calc(100% - 1.5rem);
+    max-width: 26rem;
+    bottom: max(.5rem, env(safe-area-inset-bottom));
+    border-radius: 1.4rem;
+  }
+  .bo-tab { text-align: center; padding: .55rem .1rem; font-size: .77rem; }
+  .bo-main { padding: 1.25rem 1rem calc(7rem + env(safe-area-inset-bottom)); }
+  .bo-segment { max-width: 100%; }
+  .bo-segment a { padding-inline: .65rem; }
+  .bo-topbar .btn { color: var(--bo-text); }
+}
+@media (max-width: 355px) {
+  .bo-topbar .bo-user { display: none; }
+  .bo-main { padding-inline: .75rem; }
+  .bo-segment a { font-size: .8rem; }
+}

@@ -12,6 +12,10 @@ public sealed class MediaController(MediaService media) : ControllerBase
     [HttpGet]
     public Task<List<MediaItem>> List(CancellationToken ct) => media.ListAsync(ct);
 
+    [HttpGet("options")]
+    public Task<List<MediaOption>> Options([FromQuery] bool audio, CancellationToken ct) =>
+        media.OptionsAsync(audio, ct);
+
     [HttpPost, Consumes("multipart/form-data"), RequestSizeLimit(MediaItem.MaxRequest)]
     public async Task<ActionResult<MediaItem>> Upload(IFormFile file, CancellationToken ct)
     {

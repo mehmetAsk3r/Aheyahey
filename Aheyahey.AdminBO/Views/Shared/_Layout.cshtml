@@ -1,6 +1,6 @@
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
-    // Albümler sayfası Sanatçılar menüsünün altında sayılır.
+    // Katalog sekmeleri aynı menüyü kullanır.
     var section = controller is "Albums" or "Genres" ? "Artists" : controller;
     var nav = new (string Label, string Icon, string? Controller, string? Action)[]
     {

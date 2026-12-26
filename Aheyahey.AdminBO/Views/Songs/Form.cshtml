@@ -14,6 +14,13 @@
             @if (isEdit) { <span class="bo-badge">@Model.Title</span> }
         </div>
         <div asp-validation-summary="ModelOnly" class="bo-field-error"></div>
+        @if (ViewData["Blocked"] is true && ViewData.ModelState.IsValid)
+        {
+            <p class="bo-form-note">
+                Kayıt için bir <a asp-controller="Albums" asp-action="Index">albüm</a> ve
+                <a asp-controller="Media" asp-action="Index">ses dosyası</a> gerekir.
+            </p>
+        }
         <input asp-for="Id" type="hidden" />
 
         <div class="mb-3">

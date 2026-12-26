@@ -12,6 +12,8 @@ public sealed class MediaService(IMediaRepository repository)
     private static readonly string Root = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Aheyahey", "PrivateMedia");
 
+    public Task<List<MediaOption>> OptionsAsync(bool audio, CancellationToken ct) => repository.OptionsAsync(audio, ct);
+
     public Task<List<MediaItem>> ListAsync(CancellationToken ct) => repository.ListAsync(ct);
 
     public async Task<MediaItem> UploadAsync(Stream stream, long length, string name, int userId, CancellationToken ct)
