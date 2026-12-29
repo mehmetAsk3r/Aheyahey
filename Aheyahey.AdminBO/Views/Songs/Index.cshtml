@@ -72,6 +72,10 @@ else
                             <div class="bo-cell-media">
                                 <span class="bo-thumb" aria-hidden="true"><partial name="_Icon" model="@("music")" /></span>
                                 <strong>@s.Title</strong>
+                                @if (s.PreviewId is int asset)
+                                {
+                                    <button type="button" class="btn btn-sm bo-btn-ghost" data-preview="@Url.Action("Preview", "Media", new { id = asset })" data-title="@s.Title">▶ Ön dinle</button>
+                                }
                             </div>
                         </td>
                         <td>@s.AlbumTitle</td>

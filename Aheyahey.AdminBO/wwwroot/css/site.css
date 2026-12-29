@@ -410,6 +410,7 @@ a.bo-rail-link:hover { background: var(--bo-raised); color: var(--bo-text); }
 
 /* Tablo */
 .bo-table-wrap {
+  position: relative;
   overflow-x: auto; border-radius: var(--bo-radius-lg);
   background: var(--bo-surface); border: 1px solid var(--bo-line);
 }

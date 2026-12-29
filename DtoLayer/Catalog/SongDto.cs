@@ -9,4 +9,12 @@ public sealed record SongDto(
     string AlbumTitle,
     TimeSpan Duration,
     PlanLevel RequiredLevel,
-    long PlayCount);
+    long PlayCount)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? PreviewId { get; init; }
+    public int ArtistId { get; init; }
+    public int AlbumId { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? CanPlay { get; set; }
+}

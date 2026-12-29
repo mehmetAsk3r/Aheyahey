@@ -12,7 +12,9 @@ internal sealed class MediaRepository(AheyaheyContext context) : GenericReposito
 {
     public Task<List<MediaItem>> ListAsync(CancellationToken ct) =>
         Query.OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id)
-            .Select(m => new MediaItem(m.Id, m.OriginalFileName, m.ContentType, m.FileSize, m.Duration, m.Bitrate, m.CreatedAt))
+            .Select(m => new MediaItem(m.Id, m.OriginalFileName, m.ContentType, m.FileSize, m.Duration, m.Bitrate, m.CreatedAt,
+                m.License == null ? "Lisans eksik" : m.License.ApprovedAt != null ? "Onaylı" :
+                m.License.ReviewNote != null ? "Düzeltme gerekli" : "Onay bekliyor"))
             .ToListAsync(ct);
 
     public Task<List<MediaOption>> OptionsAsync(bool audio, CancellationToken ct) =>

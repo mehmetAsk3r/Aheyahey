@@ -1,7 +1,7 @@
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     // Katalog sekmeleri aynı menüyü kullanır.
-    var section = controller is "Albums" or "Genres" ? "Artists" : controller;
+    var section = controller is "Albums" or "Genres" ? "Artists" : controller == "Licenses" ? "Media" : controller;
     var nav = new (string Label, string Icon, string? Controller, string? Action)[]
     {
         ("Genel Bakış", "grid", "Home", "Index"),

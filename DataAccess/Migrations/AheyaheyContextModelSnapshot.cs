@@ -611,6 +611,12 @@ namespace DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTimeOffset?>("ApprovedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("ApprovedById")
+                        .HasColumnType("int");
+
                     b.Property<string>("Creator")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -626,7 +632,14 @@ namespace DataAccess.Migrations
                         .HasMaxLength(2048)
                         .HasColumnType("nvarchar(2048)");
 
-                    b.Property<int>("SongId")
+                    b.Property<int?>("MediaAssetId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("SongId")
                         .HasColumnType("int");
 
                     b.Property<string>("SourceUrl")
@@ -637,7 +650,23 @@ namespace DataAccess.Migrations
                     b.Property<DateTimeOffset>("VerifiedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("WorkTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ApprovedById");
+
+                    b.HasIndex("MediaAssetId")
+                        .IsUnique()
+                        .HasFilter("[MediaAssetId] IS NOT NULL");
 
                     b.HasIndex("SongId");
 
@@ -1187,11 +1216,20 @@ namespace DataAccess.Migrations
 
             modelBuilder.Entity("EntityLayer.Entities.Licensing.MusicLicense", b =>
                 {
+                    b.HasOne("DataAccess.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ApprovedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Entities.Media.MediaAsset", null)
+                        .WithOne("License")
+                        .HasForeignKey("EntityLayer.Entities.Licensing.MusicLicense", "MediaAssetId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("EntityLayer.Entities.Catalog.Song", "Song")
                         .WithMany("MusicLicenses")
                         .HasForeignKey("SongId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Song");
                 });
@@ -1354,6 +1392,11 @@ namespace DataAccess.Migrations
             modelBuilder.Entity("EntityLayer.Entities.Library.Playlist", b =>
                 {
                     b.Navigation("PlaylistSongs");
+                });
+
+            modelBuilder.Entity("EntityLayer.Entities.Media.MediaAsset", b =>
+                {
+                    b.Navigation("License");
                 });
 #pragma warning restore 612, 618
         }

@@ -20,6 +20,7 @@ public sealed class AuthController(AdminAuthClient api) : Controller
         return View();
     }
 
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(Aheyahey.Shared.HttpSecurity.AccountPolicy)]
     [HttpPost, AllowAnonymous]
     public async Task<IActionResult> Login(LoginDto model, string? returnUrl, CancellationToken ct)
     {
@@ -57,6 +58,11 @@ public sealed class AuthController(AdminAuthClient api) : Controller
             }]);
             await HttpContext.SignInAsync(new ClaimsPrincipal(identity), properties);
             return LocalRedirect(Destination(returnUrl));
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+        {
+            Response.StatusCode = 429;
+            return Failure("Çok fazla giriş denemesi. Bir dakika sonra tekrar deneyin.");
         }
         catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException ||
                                    ex is OperationCanceledException && !ct.IsCancellationRequested)

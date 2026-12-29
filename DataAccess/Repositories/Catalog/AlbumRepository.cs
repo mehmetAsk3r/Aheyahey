@@ -19,7 +19,7 @@ internal sealed class AlbumRepository(AheyaheyContext context) : GenericReposito
         var total = await albums.CountAsync(ct);
         var items = await albums.OrderBy(a => a.Title).ThenBy(a => a.Id)
             .Skip((pagination.Page - 1) * pagination.PageSize).Take(pagination.PageSize)
-            .Select(a => new AlbumSummary(a.Id, a.Title, a.Artist.Name, a.ReleaseYear, a.Songs.Count))
+            .Select(a => new AlbumSummary(a.Id, a.Title, a.Artist.Name, a.ReleaseYear, a.Songs.Count, a.CoverAssetId))
             .ToListAsync(ct);
         return new(items, total, pagination.Page, pagination.PageSize);
     }

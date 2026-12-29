@@ -10,6 +10,12 @@ public sealed class MusicLicense
     public required string SourceUrl { get; set; }
     public required string LicenseUrl { get; set; }
     public DateTimeOffset VerifiedAt { get; set; }
-    public int SongId { get; set; }
-    public Song Song { get; set; } = null!;
+    public int? SongId { get; set; }
+    public Song? Song { get; set; }
+    public int? MediaAssetId { get; set; }
+    public string? WorkTitle { get; set; }
+    public DateTimeOffset? ApprovedAt { get; set; }
+    public int? ApprovedById { get; set; }
+    public string? ReviewNote { get; set; }
+    public byte[] Version { get; set; } = [];
 }

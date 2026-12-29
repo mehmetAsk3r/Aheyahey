@@ -23,7 +23,9 @@ internal static class ApiInfrastructure
         services.AddScoped<IValidator<DtoLayer.Catalog.AlbumInput>, BusinessLayer.ValidationRules.Catalog.AlbumValidator>();
         services.AddScoped<IValidator<PageRequest>, PageRequestValidator>();
         services.AddScoped<IValidator<RegisterDto>, RegisterValidator>();
-        services.AddControllers(options => options.Filters.Add<ValidationFilter>());
+        services.AddControllers(options => options.Filters.Add<ValidationFilter>())
+            .AddJsonOptions(options => options.JsonSerializerOptions.UnmappedMemberHandling =
+                System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow);
 
         services.AddSingleton<IAuthorizationHandler, ListenHandler>();
         var policies = services.AddAuthorizationBuilder();

@@ -1,0 +1,86 @@
+@model DtoLayer.Licensing.LicenseInput
+@{
+    ViewData["Title"] = "Lisans ve yayın";
+    var info = (DtoLayer.Licensing.LicenseInfo)ViewData["Info"]!;
+    var approved = info.ApprovedAt.HasValue;
+    var status = approved ? "Onaylı" : info.Version == null ? "Lisans eksik" :
+        info.ReviewNote != null ? "Düzeltme gerekli" : "Onay bekliyor";
+}
+<a class="bo-back" asp-controller="Media" asp-action="Index"><partial name="_Icon" model="@("arrow-left")" />Medyaya dön</a>
+@if (TempData["Notice"] is string notice) { <p class="bo-card p-3" role="status">@notice</p> }
+@if (TempData["Error"] is string error) { <p class="bo-field-error" role="alert">@error</p> }
+<div class="bo-form-grid bo-results">
+    <form class="bo-card bo-form" method="post" asp-action="Edit" asp-route-id="@info.AssetId"
+          data-confirm="@(approved ? "Lisansı güncellemek bu dosyanın yayın onayını kaldırır. Devam edilsin mi?" : null)">
+        <h1 class="bo-card-title bo-form-title">Lisans ve yayın</h1>
+        <p class="bo-card-sub text-break mb-4">#@info.AssetId · @info.FileName</p>
+        @if (System.IO.Path.GetExtension(info.FileName).ToLowerInvariant() is ".jpg" or ".jpeg" or ".png" or ".webp")
+        {
+            <img class="rounded mb-3 mw-100" width="260" src="@Url.Action("Preview", "Media", new { id = info.AssetId })" alt="@info.FileName" />
+        }
+        else
+        {
+            <audio controls preload="none" class="mw-100 mb-3" src="@Url.Action("Preview", "Media", new { id = info.AssetId })"></audio>
+        }
+        <div asp-validation-summary="All" class="bo-field-error"></div>
+        <input asp-for="Version" type="hidden" />
+        <label class="form-label" asp-for="WorkTitle">Eser adı</label>
+        <input asp-for="WorkTitle" class="form-control mb-3" maxlength="200" required />
+        <label class="form-label" asp-for="Creator">Üretici veya hak sahibi</label>
+        <input asp-for="Creator" class="form-control mb-3" maxlength="200" required />
+        <label class="form-label" asp-for="LicenseName">Lisans adı</label>
+        <input asp-for="LicenseName" class="form-control mb-3" maxlength="150" required />
+        <label class="form-label" asp-for="SourceUrl">Kaynak sayfası</label>
+        <input asp-for="SourceUrl" class="form-control mb-3" type="url" placeholder="https://" maxlength="2048" required />
+        <label class="form-label" asp-for="LicenseUrl">Lisans veya izin belgesi</label>
+        <input asp-for="LicenseUrl" class="form-control mb-3" type="url" placeholder="https://" maxlength="2048" required />
+        <div class="bo-form-actions">
+            <a class="btn bo-btn-ghost" asp-controller="Media" asp-action="Index">Vazgeç</a>
+            <button type="submit" class="btn bo-btn-primary">Lisansı kaydet</button>
+        </div>
+    </form>
+    <aside class="bo-card bo-side bo-form">
+        <h2 class="bo-card-title">Yayın kararı</h2>
+        <span class="bo-badge my-3">@status</span>
+        @if (info.Version == null)
+        {
+            <p class="bo-card-sub">Önce lisans bilgilerini kaydedin. Onaysız sesler dinleyici kataloğunda görünmez.</p>
+        }
+        else
+        {
+            <p class="bo-card-sub">Son kayıt · @info.VerifiedAt?.ToString("dd.MM.yyyy HH:mm") UTC</p>
+            <p class="text-break">@info.WorkTitle · @info.Creator · @info.LicenseName</p>
+            <p><a href="@info.SourceUrl" target="_blank" rel="noopener noreferrer">Kaynağı incele ↗</a></p>
+            <p><a href="@info.LicenseUrl" target="_blank" rel="noopener noreferrer">Lisansı incele ↗</a></p>
+            @if (info.ReviewNote != null)
+            {
+                <p class="bo-form-note text-break">@info.ReviewNote</p>
+                <p class="bo-card-sub">Yeniden değerlendirme için lisansı güncelleyin.</p>
+            }
+            else
+            {
+                @if (approved)
+                {
+                    <p>Onay · @info.ApprovedAt?.ToString("dd.MM.yyyy HH:mm") UTC</p>
+                }
+                else
+                {
+                    <form method="post" asp-action="Review" asp-route-id="@info.AssetId" data-confirm="Kaydedilmiş lisansla bu dosyaya bağlı içeriklerin yayını onaylansın mı?">
+                        <input type="hidden" name="Version" value="@info.Version" />
+                        <input type="hidden" name="Decision" value="approve" />
+                        <label><input type="checkbox" name="RightsConfirmed" value="true" required /> Eser ve dosya için yayın haklarını kontrol ettim.</label>
+                        <button class="btn bo-btn-primary mt-3" type="submit">Yayını onayla</button>
+                    </form>
+                }
+                <form method="post" class="mt-4" asp-action="Review" asp-route-id="@info.AssetId" data-confirm="Dosyanın yayın izni kapatılsın mı?">
+                    <input type="hidden" name="Version" value="@info.Version" />
+                    <input type="hidden" name="Decision" value="@(approved ? "withdraw" : "reject")" />
+                    <label class="form-label" for="note">Gerekçe</label>
+                    <textarea id="note" class="form-control" rows="3" name="Note" maxlength="500" required></textarea>
+                    <button class="btn bo-btn-danger mt-3" type="submit">@(approved ? "Yayından çek" : "Reddet")</button>
+                </form>
+            }
+        }
+    </aside>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -7,6 +7,8 @@ namespace BusinessLayer.Repositories.Catalog;
 
 public interface ISongRepository : IGenericRepository<Song>
 {
-    Task<PageResult<SongDto>> ListAsync(PageRequest page, CancellationToken cancellationToken);
+    Task<int?> AudioIdAsync(SongDto song, CancellationToken ct);
+    Task<bool> RecordPlayAsync(SongDto song, int assetId, int userId, CancellationToken ct);
+    Task<PageResult<SongDto>> ListAsync(PageRequest page, SongFilter filter, CancellationToken cancellationToken);
     Task<SongDto?> GetByIdAsync(int id, CancellationToken cancellationToken);
 }

@@ -21,7 +21,7 @@ internal sealed class ArtistRepository(AheyaheyContext context) : GenericReposit
             .Skip((pagination.Page - 1) * pagination.PageSize).Take(pagination.PageSize)
             .Select(a => new ArtistSummary(a.Id, a.Name, a.Albums.Count,
                 a.Albums.SelectMany(b => b.Songs).Count() +
-                a.SongArtists.Count(link => link.Song.Album.ArtistId != a.Id), a.ArtistFollowers.Count))
+                a.SongArtists.Count(link => link.Song.Album.ArtistId != a.Id), a.ArtistFollowers.Count, a.ImageAssetId))
             .ToListAsync(ct);
         return new(items, total, pagination.Page, pagination.PageSize);
     }

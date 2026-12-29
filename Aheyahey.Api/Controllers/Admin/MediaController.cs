@@ -12,6 +12,15 @@ public sealed class MediaController(MediaService media) : ControllerBase
     [HttpGet]
     public Task<List<MediaItem>> List(CancellationToken ct) => media.ListAsync(ct);
 
+    [HttpGet("{id:int:min(1)}/preview")]
+    public async Task<IActionResult> Preview(int id, CancellationToken ct)
+    {
+        Response.Headers.CacheControl = "private, no-store";
+        Response.Headers.XContentTypeOptions = "nosniff";
+        if (await media.PreviewAsync(id, ct) is not { } file) return NotFound();
+        return PhysicalFile(file.Path, file.Mime, enableRangeProcessing: true);
+    }
+
     [HttpGet("options")]
     public Task<List<MediaOption>> Options([FromQuery] bool audio, CancellationToken ct) =>
         media.OptionsAsync(audio, ct);

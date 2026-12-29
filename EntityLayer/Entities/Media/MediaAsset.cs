@@ -4,6 +4,7 @@ namespace EntityLayer.Entities.Media;
 
 public sealed class MediaAsset
 {
+    public EntityLayer.Entities.Licensing.MusicLicense? License { get; set; }
     public int Id { get; set; }
     public required string OriginalFileName { get; set; }
     public required string StoredFileName { get; set; }

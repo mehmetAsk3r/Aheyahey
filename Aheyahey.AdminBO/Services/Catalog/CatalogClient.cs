@@ -9,7 +9,7 @@ namespace Aheyahey.AdminBO.Services.Catalog;
 public abstract class CatalogClient<T>(string resource, IHttpClientFactory factory, IHttpContextAccessor accessor) where T : class
 {
     public async Task<HttpResponseMessage> SendAsync(HttpMethod method, string suffix, CancellationToken ct,
-        T? input = null, HttpContent? content = null)
+        T? input = null, HttpContent? content = null, bool stream = false)
     {
         var token = await accessor.HttpContext!.GetTokenAsync(AdminCookieEvents.TokenName);
         if (string.IsNullOrEmpty(token)) return new(HttpStatusCode.Unauthorized);
@@ -19,7 +19,10 @@ public abstract class CatalogClient<T>(string resource, IHttpClientFactory facto
         request.Content = content ?? (input == null ? null : JsonContent.Create(input));
         try
         {
-            return await client.SendAsync(request, ct);
+            if (stream && RangeHeaderValue.TryParse(accessor.HttpContext!.Request.Headers.Range, out var range))
+                request.Headers.Range = range;
+            return await client.SendAsync(request, stream ? HttpCompletionOption.ResponseHeadersRead
+                : HttpCompletionOption.ResponseContentRead, ct);
         }
         catch (HttpRequestException) { return new(HttpStatusCode.ServiceUnavailable); }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return new(HttpStatusCode.GatewayTimeout); }

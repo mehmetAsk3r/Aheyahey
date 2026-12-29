@@ -35,11 +35,19 @@ internal sealed class AuthRepository(AheyaheyContext db, UserManager<AppUser> us
     {
         var key = request.UserNameOrEmail.Trim();
         var user = await users.FindByEmailAsync(key) ?? await users.FindByNameAsync(key);
-        if (user is null || !user.IsActive ||
-            !(await signIn.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true)).Succeeded)
-            return null;
+        var result = user is { IsActive: true }
+            ? await signIn.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true)
+            : SignInResult.Failed;
+        if (result.Succeeded && user != null && await ToAccountAsync(user) is { } account)
+            return account;
 
-        return await ToAccountAsync(user);
+        db.AuditLogs.Add(new EntityLayer.Entities.Management.AuditLog
+        {
+            Action = result.IsLockedOut ? "Security.LockedOut" : "Security.LoginFailed",
+            ResourceType = "Account", ResourceId = user?.Id.ToString(), Succeeded = false
+        });
+        await db.SaveChangesAsync();
+        return null;
     }
 
     public async Task<Account?> FindAsync(int userId)

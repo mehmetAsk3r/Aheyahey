@@ -27,7 +27,7 @@ internal sealed class SongAdminRepository(AheyaheyContext db) : ISongAdminReposi
         var rows = await query.OrderBy(s => s.Title).ThenBy(s => s.Id)
             .Skip((pagination.Page - 1) * pagination.PageSize).Take(pagination.PageSize)
             .Select(s => new SongDto(s.Id, s.Title, s.Album.Artist.Name, s.Album.Title,
-                s.Duration, (PlanLevel)s.RequiredLevel, s.PlayCount)).ToListAsync(ct);
+                s.Duration, (PlanLevel)s.RequiredLevel, s.PlayCount) { PreviewId = s.AudioAssetId, ArtistId = s.Album.ArtistId, AlbumId = s.AlbumId }).ToListAsync(ct);
         return new(rows, count, pagination.Page, pagination.PageSize);
     }
 

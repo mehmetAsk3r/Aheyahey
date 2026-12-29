@@ -19,6 +19,7 @@ public static class ApiRegistration
             ?? throw new InvalidOperationException("AheyaheyDb bağlantı ayarı bulunamadı."));
 
         services.AddInfrastructure();
+        services.AddSingleton<Aheyahey.Api.Security.PlaybackSessions>();
         services.AddHealthChecks();
         services.AddOpenApi(options =>
         {
@@ -57,7 +58,9 @@ public static class ApiRegistration
         services.AddScoped<SongAdminService>();
         services.AddScoped<BusinessLayer.Services.Media.MediaService>();
         services.AddScoped<IAlbumService, AlbumService>();
+        services.AddScoped<DiscoveryService>();
         services.AddScoped<ISongService, SongService>();
+        services.AddScoped<ILibraryService, LibraryService>();
         services.AddScoped<IPlaylistService, PlaylistService>();
         services.AddScoped<ISubscriptionHistoryService, SubscriptionHistoryService>();
         services.AddScoped<MemberService>();

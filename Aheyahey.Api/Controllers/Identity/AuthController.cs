@@ -12,6 +12,7 @@ namespace Aheyahey.Api.Controllers.Identity;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class AuthController(IAuthService auth) : ControllerBase
 {
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(Aheyahey.Shared.HttpSecurity.AccountPolicy)]
     [HttpPost("register")]
     [AllowAnonymous]
     public async Task<IActionResult> Register(RegisterDto request)
@@ -21,6 +22,7 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
         return StatusCode(StatusCodes.Status201Created);
     }
 
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(Aheyahey.Shared.HttpSecurity.AccountPolicy)]
     [HttpPost("login")]
     [AllowAnonymous]
     public async Task<ActionResult<TokenResponseDto>> Login(LoginDto request)
@@ -29,6 +31,7 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
         return result is null ? Unauthorized(new { message = "Giriş bilgileri geçersiz." }) : Ok(result);
     }
 
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(Aheyahey.Shared.HttpSecurity.AccountPolicy)]
     [HttpPost("refresh")]
     [AllowAnonymous]
     public async Task<ActionResult<TokenResponseDto>> Refresh(RefreshTokenDto request)

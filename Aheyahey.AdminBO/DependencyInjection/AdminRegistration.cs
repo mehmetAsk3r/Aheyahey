@@ -25,6 +25,7 @@ public static class AdminRegistration
         services.AddScoped<Aheyahey.AdminBO.Services.Management.DashboardClient>();
         services.AddScoped<Aheyahey.AdminBO.Services.Catalog.SongClient>();
         services.AddScoped<Aheyahey.AdminBO.Services.Catalog.MediaClient>();
+        services.AddScoped<Aheyahey.AdminBO.Services.Catalog.LicenseClient>();
         services.AddScoped<Aheyahey.AdminBO.Services.Catalog.AlbumClient>();
         services.AddScoped<AdminAuthClient>();
         services.AddScoped<AdminCookieEvents>();

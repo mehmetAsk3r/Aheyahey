@@ -12,7 +12,7 @@ public sealed class RegisterValidator : AbstractValidator<RegisterDto>
             .Must(plan => Enum.GetNames<PlanLevel>().Contains(plan, StringComparer.OrdinalIgnoreCase))
             .WithMessage("Geçerli bir abonelik paketi seçin.");
         RuleFor(x => x.Password)
-            .Must(p => p.Any(char.IsUpper) && p.Any(char.IsLower) && p.Any(char.IsDigit)
+            .Must(p => !string.IsNullOrEmpty(p) && p.Any(char.IsUpper) && p.Any(char.IsLower) && p.Any(char.IsDigit)
                 && p.Any(c => !char.IsLetterOrDigit(c)))
             .WithMessage("Büyük harf, küçük harf, rakam ve özel karakter kullanın.");
     }

@@ -51,7 +51,13 @@ else
                     <tr>
                         <td>
                             <div class="bo-cell-media">
-                                <span class="bo-avatar" aria-hidden="true">@initials</span>
+                                @if (a.ImageAssetId is int asset)
+                                {
+                                    <a asp-controller="Licenses" asp-action="Edit" asp-route-id="@asset" title="Görsel ve lisans">
+                                        <img class="bo-avatar" style="object-fit:cover" loading="lazy" alt="Görsel ve lisans" src="@Url.Action("Preview", "Media", new { id = asset })" />
+                                    </a>
+                                }
+                                else { <span class="bo-avatar" aria-hidden="true">@initials</span> }
                                 <div><strong>@a.Name</strong><small>@a.FollowerCount takipçi</small></div>
                             </div>
                         </td>

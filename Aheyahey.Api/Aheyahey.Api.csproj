@@ -24,4 +24,7 @@
     <ProjectReference Include="..\DtoLayer\DtoLayer.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../Shared/HttpSecurity.cs" Link="Infrastructure/HttpSecurity.cs" />
+  </ItemGroup>
 </Project>

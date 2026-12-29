@@ -12,20 +12,31 @@ public sealed class MediaService(IMediaRepository repository)
     private static readonly string Root = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Aheyahey", "PrivateMedia");
 
+    public async Task<(string Path, string Mime)?> PreviewAsync(int id, CancellationToken ct)
+    {
+        var asset = await repository.FindAsync([id], ct);
+        if (asset is null || !Path.IsPathFullyQualified(Root)) return null;
+        var key = asset.StorageKey;
+        if (!System.Text.RegularExpressions.Regex.IsMatch(key, @"\A[a-f0-9]{32}\.(mp3|flac|aac|m4a|jpg|jpeg|png|webp)\z")) return null;
+        var format = MediaInspector.Format(Path.GetExtension(key));
+        if (asset.MediaType != (format.Image ? MediaType.Image : MediaType.Audio)) return null;
+        var mime = format.Mime;
+        var file = new FileInfo(Path.Combine(Root, key));
+        if (mime != asset.ContentType || !file.Exists || file.LinkTarget != null || file.Length != asset.FileSize) return null;
+        return (file.FullName, mime);
+    }
+
     public Task<List<MediaOption>> OptionsAsync(bool audio, CancellationToken ct) => repository.OptionsAsync(audio, ct);
 
     public Task<List<MediaItem>> ListAsync(CancellationToken ct) => repository.ListAsync(ct);
 
     public async Task<MediaItem> UploadAsync(Stream stream, long length, string name, int userId, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(name) || name.Length > 255 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-            name.Any(char.IsControl) || name.Contains('/') || name.Contains('\\') || name.Contains(':'))
-            throw new InvalidDataException("Geçersiz dosya adı.");
+        if (!MediaItem.IsValidUpload(name, length))
+            throw new InvalidDataException("Dosya adı, biçimi veya boyutu geçersiz.");
 
         var ext = Path.GetExtension(name).ToLowerInvariant();
         var format = MediaInspector.Format(ext);
-        if (length <= 0 || length > (format.Image ? MediaItem.MaxImage : MediaItem.MaxAudio))
-            throw new InvalidDataException("Dosya boş veya boyut sınırını aşıyor.");
 
         if (!Path.IsPathFullyQualified(Root)) throw new IOException("Medya deposu kullanılamıyor.");
         Directory.CreateDirectory(Root);

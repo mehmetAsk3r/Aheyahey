@@ -49,7 +49,13 @@ else
                     <tr>
                         <td>
                             <div class="bo-cell-media">
-                                <span class="bo-thumb" aria-hidden="true"><partial name="_Icon" model="@("disc")" /></span>
+                                @if (a.CoverAssetId is int asset)
+                                {
+                                    <a asp-controller="Licenses" asp-action="Edit" asp-route-id="@asset" title="Görsel ve lisans">
+                                        <img class="bo-thumb" style="object-fit:cover" loading="lazy" alt="Görsel ve lisans" src="@Url.Action("Preview", "Media", new { id = asset })" />
+                                    </a>
+                                }
+                                else { <span class="bo-thumb" aria-hidden="true"><partial name="_Icon" model="@("disc")" /></span> }
                                 <strong>@a.Title</strong>
                             </div>
                         </td>

@@ -6,6 +6,7 @@ namespace DataAccess.Repositories.Common;
 
 internal class GenericRepository<T>(AheyaheyContext context) : IGenericRepository<T> where T : class
 {
+    protected AheyaheyContext Context => context;
     private DbSet<T> Entities => context.Set<T>();
     protected IQueryable<T> Query => Entities.AsNoTracking();
 

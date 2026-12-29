@@ -97,6 +97,20 @@
                     ["#" + item.id + " · " + item.name, item.contentType,
                         (item.size / 1024).toFixed(1) + " KB", item.duration ? item.duration.split(".")[0] : "—",
                         item.bitrate ? item.bitrate + " kbps" : "—"].forEach(value => tr.insertCell().textContent = value);
+                    if (item.contentType.startsWith("audio/")) {
+                        const button = document.createElement("button");
+                        button.type = "button";
+                        button.className = "btn btn-sm bo-btn-ghost";
+                        button.dataset.preview = tr.parentElement.dataset.base + "/" + item.id;
+                        button.dataset.title = item.name;
+                        button.textContent = "▶ Ön dinle";
+                        tr.cells[0].append(button);
+                    }
+                    const link = document.createElement("a");
+                    link.href = document.querySelector("[data-library]").dataset.license + "/" + item.id;
+                    link.className = "btn btn-sm bo-btn-ghost";
+                    link.textContent = "Lisans eksik →";
+                    tr.insertCell().append(link);
                 } else {
                     row.className = "is-error";
                     detail.textContent = xhr.status === 400 || xhr.status === 413
@@ -193,3 +207,28 @@
         else loading(true);
     });
 })();
+
+document.addEventListener("click", event => {
+    const trigger = event.target.closest("[data-preview]");
+    if (!trigger) return;
+    const previous = document.querySelector("[data-player]");
+    previous?.querySelector("audio").pause();
+    previous?.remove();
+    const panel = document.createElement("section");
+    panel.dataset.player = "";
+    panel.className = "bo-card bo-results my-3 p-3 d-flex align-items-center flex-wrap gap-2";
+    panel.innerHTML = '<strong class="text-break flex-grow-1" role="status"></strong><audio controls class="mw-100"></audio><button type="button" class="btn bo-btn-ghost">Kapat</button>';
+    const audio = panel.querySelector("audio");
+    const title = panel.querySelector("strong");
+    title.textContent = trigger.dataset.title;
+    audio.src = trigger.dataset.preview;
+    audio.onerror = () => title.textContent = "Ses açılamadı. Dosyayı ve oturumunuzu kontrol edin.";
+    panel.querySelector("button").onclick = () => {
+        audio.pause();
+        panel.remove();
+        trigger.focus();
+    };
+    trigger.closest("table").parentElement.before(panel);
+    audio.play().catch(() => { if (!audio.error) title.textContent += " · Oynat düğmesine basın."; });
+    panel.scrollIntoView({block: "nearest"});
+});

@@ -28,9 +28,11 @@ public static class DataAccessRegistration
     public static IServiceCollection AddDataAccess(this IServiceCollection services, string connectionString)
     {
         services.AddDbContext<AheyaheyContext>(options => options.UseSqlServer(connectionString));
+        services.AddScoped<IDiscoveryRepository, DiscoveryRepository>();
         services.AddScoped<ISongRepository, SongRepository>();
         services.AddScoped<ISongAdminRepository, SongAdminRepository>();
         services.AddScoped<BusinessLayer.Repositories.Media.IMediaRepository, DataAccess.Repositories.Media.MediaRepository>();
+        services.AddScoped<ILibraryRepository, LibraryRepository>();
         services.AddScoped<IPlaylistRepository, PlaylistRepository>();
         services.AddScoped<ISubscriptionHistoryRepository, SubscriptionHistoryRepository>();
         services.AddScoped<IMemberRepository, MemberRepository>();

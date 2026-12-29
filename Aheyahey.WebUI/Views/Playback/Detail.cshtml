@@ -1,0 +1,15 @@
+@model DtoLayer.Catalog.SongDto
+@{ ViewData["Title"] = Model.Title; }
+<article class="card mx-auto p-4 shadow-sm" style="max-width:38rem" data-song="@Model.Id">
+    <p class="text-secondary">@Model.ArtistName · @Model.AlbumTitle</p>
+    <h1 class="h3">@Model.Title</h1>
+    <p>@Model.RequiredLevel · @Model.Duration.ToString(@"mm\:ss")</p>
+    <button id="listen" class="btn btn-primary">Dinle</button>
+    <audio class="w-100" controls hidden preload="none"></audio>
+    <p role="status" class="mt-2"></p>
+    <form action="/Auth/Logout" method="post">
+        @Html.AntiForgeryToken()
+        <button class="btn btn-outline-secondary">Çıkış yap</button>
+    </form>
+</article>
+@section Scripts { <script src="~/js/playback.js" asp-append-version="true"></script> }

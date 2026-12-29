@@ -13,4 +13,7 @@
   <ItemGroup>
     <Compile Include="../Shared/ApiConnection.cs" Link="Infrastructure/ApiConnection.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/HttpSecurity.cs" Link="Infrastructure/HttpSecurity.cs" />
+  </ItemGroup>
 </Project>

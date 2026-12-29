@@ -52,18 +52,25 @@
 
 <section class="bo-card mt-4">
     <h2 class="bo-card-title">Medya kütüphanesi</h2>
+    <p class="bo-card-sub">Lisansı incelemek ve yayın kararı vermek için dosyanın durumuna tıklayın.</p>
     @if (ViewData["Error"] is string error) { <p role="alert">@error</p> }
     <div class="bo-table-wrap">
         <table class="bo-table">
-            <thead><tr><th>Dosya</th><th>Tür</th><th>Boyut</th><th>Süre</th><th>Ortalama hız</th></tr></thead>
-            <tbody class="bo-results" data-library>
+            <thead><tr><th>Dosya</th><th>Tür</th><th>Boyut</th><th>Süre</th><th>Ortalama hız</th><th>Lisans ve yayın</th></tr></thead>
+            <tbody class="bo-results" data-library data-base="@Url.Action("Preview", "Media")" data-license="@Url.Action("Edit", "Licenses")">
             @foreach (var item in Model)
             {
                 <tr>
-                    <td>#@item.Id · @item.Name</td><td>@item.ContentType</td>
+                    <td>#@item.Id · @item.Name
+                        @if (item.ContentType.StartsWith("audio/"))
+                        {
+                            <button type="button" class="btn btn-sm bo-btn-ghost" data-preview="@Url.Action("Preview", "Media", new { id = item.Id })" data-title="@item.Name">▶ Ön dinle</button>
+                        }
+                    </td><td>@item.ContentType</td>
                     <td>@((item.Size / 1024d).ToString("N1")) KB</td>
                     <td>@(item.Duration?.ToString(@"hh\:mm\:ss") ?? "—")</td>
                     <td>@(item.Bitrate is int rate ? $"{rate} kbps" : "—")</td>
+                    <td><a asp-controller="Licenses" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm bo-btn-ghost">@item.Status →</a></td>
                 </tr>
             }
             </tbody>
