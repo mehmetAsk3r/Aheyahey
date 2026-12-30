@@ -55,7 +55,10 @@ else
                 @foreach (var u in Model.Items)
                 {
                     <tr>
-                        <td><strong>@u.FullName</strong></td>
+                        <td><strong>@u.FullName</strong>
+                            <a class="d-block bo-card-sub" asp-controller="Publishing" asp-action="Index"
+                               asp-route-recipient="@u.Id" asp-fragment="bildirimler">#@u.Id · Bildirim gönder<span class="visually-hidden">: @u.FullName</span></a>
+                        </td>
                         <td>@u.Email</td>
                         <td>@if (u.Plan is PlanLevel level) { <partial name="_Plan" model="level" /> } else { <span class="bo-muted">Tekil paket yok</span> }</td>
                         <td>

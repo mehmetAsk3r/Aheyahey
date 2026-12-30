@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Aheyahey.AdminBO.Controllers;
 
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class AuthController(AdminAuthClient api) : Controller
 {
     [HttpGet, AllowAnonymous]
@@ -30,7 +31,47 @@ public sealed class AuthController(AdminAuthClient api) : Controller
 
         try
         {
-            var tokens = await api.LoginAsync(model, ct);
+            var challenge = await api.BeginAsync(model, ct);
+            if (challenge == null) return Failure("Giriş bilgileri geçersiz.");
+            ViewData["Ticket"] = challenge.Ticket;
+            if (challenge.SetupUri is { } uri)
+            {
+                using var generator = new QRCoder.QRCodeGenerator();
+                using var data = generator.CreateQrCode(uri, QRCoder.QRCodeGenerator.ECCLevel.M);
+                using var png = new QRCoder.PngByteQRCode(data);
+                ViewData["Qr"] = Convert.ToBase64String(png.GetGraphic(6));
+                ViewData["SetupKey"] = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(uri).Query)["secret"].ToString();
+            }
+            return View("Login");
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+        {
+            Response.StatusCode = 429;
+            return Failure("Çok fazla giriş denemesi. Bir dakika sonra tekrar deneyin.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException ||
+                                   ex is OperationCanceledException && !ct.IsCancellationRequested)
+        {
+            Response.StatusCode = 503;
+            return Failure("Giriş hizmetine ulaşılamıyor. Lütfen tekrar deneyin.");
+        }
+    }
+
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(Aheyahey.Shared.HttpSecurity.AccountPolicy)]
+    [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Verify([FromForm] AdminProof proof, string? returnUrl, CancellationToken ct)
+    {
+        ViewData["ReturnUrl"] = Destination(returnUrl);
+        if (!ModelState.IsValid) return Failure("Giriş bilgilerini yeniden girin.");
+        try
+        {
+            var login = await api.VerifyAsync(proof, ct);
+            if (login == null)
+            {
+                ViewData["Ticket"] = proof.Ticket;
+                return Failure("Kod geçersiz, kullanılmış veya süre dolmuş. Yeni kodu deneyin ya da baştan başlayın.");
+            }
+            var tokens = login.Tokens;
             if (tokens is null)
                 return Failure("Giriş bilgileri geçersiz.");
 
@@ -57,6 +98,11 @@ public sealed class AuthController(AdminAuthClient api) : Controller
                 Value = tokens.AccessToken
             }]);
             await HttpContext.SignInAsync(new ClaimsPrincipal(identity), properties);
+            if (login.RecoveryCodes.Length > 0)
+            {
+                ViewData["Codes"] = login.RecoveryCodes;
+                return View("Login");
+            }
             return LocalRedirect(Destination(returnUrl));
         }
         catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)

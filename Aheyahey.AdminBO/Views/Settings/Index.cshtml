@@ -1,0 +1,47 @@
+@model DtoLayer.Management.PanelSettings
+@{ ViewData["Title"] = "Panel ayarları"; }
+<div class="bo-page-head">
+    <div>
+        <h1 class="bo-page-title">@ViewData["Title"]</h1>
+        <p class="bo-page-lede">Bu görünüm tercihleri tüm yöneticiler için geçerlidir.</p>
+    </div>
+</div>
+<partial name="_ManagementTabs" />
+@if (TempData["Notice"] is string notice) { <p class="bo-card p-3" role="status">@notice</p> }
+@if (TempData["Error"] is string error) { <p class="bo-field-error" role="alert">@error</p> }
+@if (Model is null)
+{
+    <p class="bo-field-error" role="alert">Veriler alınamadı. <a asp-action="Index">Yeniden dene</a></p>
+}
+else
+{
+    var edit = User.IsInRole("SuperAdmin");
+    <form class="bo-card p-4" asp-action="Save" method="post">
+        <input type="hidden" name="ExpectedAt" value="@(Model.UpdatedAt?.ToString("O"))" />
+        <fieldset disabled="@(!edit)" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="RecentCount">Genel Bakış · Son işlemler</label>
+                <select class="form-select bo-select w-100" name="RecentCount" id="RecentCount">
+                    @foreach (var n in new[] { 3, 5, 10 })
+                    {
+                        <option selected="@(n == Model.RecentCount)" value="@n">@n işlem</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="PageSize">İşlem geçmişi · Sayfa başına kayıt</label>
+                <select class="form-select bo-select w-100" name="PageSize" id="PageSize">
+                    @foreach (var n in new[] { 10, 20, 50 })
+                    {
+                        <option selected="@(n == Model.PageSize)" value="@n">@n kayıt</option>
+                    }
+                </select>
+            </div>
+        </fieldset>
+        <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mt-4">
+            <span class="bo-toolbar-meta">@(Model.UpdatedAt is { } at ? $"Son güncelleme · {at.UtcDateTime:dd.MM.yyyy HH:mm} UTC · Yönetici #{Model.UpdatedById}" : "Varsayılan ayarlar")</span>
+            @if (edit) { <button class="btn bo-btn-primary" type="submit">Değişiklikleri kaydet</button> }
+            else { <span>Yalnızca SuperAdmin değişiklik yapabilir.</span> }
+        </div>
+    </form>
+}

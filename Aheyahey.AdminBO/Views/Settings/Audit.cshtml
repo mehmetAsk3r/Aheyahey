@@ -1,0 +1,51 @@
+@model DtoLayer.Management.AuditPage
+@{ ViewData["Title"] = "İşlem geçmişi"; }
+<div class="bo-page-head">
+    <div>
+        <h1 class="bo-page-title">@ViewData["Title"]</h1>
+        <p class="bo-page-lede">Panel ayarları, paket değişiklikleri, lisans kararları ve güvenlik olayları.</p>
+    </div>
+</div>
+<partial name="_ManagementTabs" />
+@if (TempData["Notice"] is string notice) { <p class="bo-card p-3" role="status">@notice</p> }
+@if (TempData["Error"] is string error) { <p class="bo-field-error" role="alert">@error</p> }
+@if (Model is null)
+{
+    <p class="bo-field-error" role="alert">Veriler alınamadı. <a asp-action="Audit">Yeniden dene</a></p>
+}
+else
+{
+    <form class="bo-toolbar" method="get" asp-action="Audit">
+        <label for="success">Sonuç</label>
+        <select id="success" name="success" class="form-select bo-select">
+            <option value="">Tümü</option>
+            <option value="true" selected="@(Model.Success == true)">Başarılı</option>
+            <option value="false" selected="@(Model.Success == false)">Başarısız</option>
+        </select>
+        <button class="btn bo-btn-ghost" type="submit">Filtrele</button>
+    </form>
+    @if (Model.Items.Count == 0) { <p class="bo-card p-3">Gösterilecek işlem yok.</p> }
+    else
+    {
+        <div class="bo-table-wrap">
+            <table class="bo-table">
+                <thead><tr><th>İşlem</th><th>Hesap</th><th>Tarih ve saat (UTC)</th><th>Sonuç</th></tr></thead>
+                <tbody>
+                @foreach (var entry in Model.Items)
+                {
+                    <tr>
+                        <td>@entry.Action</td><td>@(entry.ActorId is int actor ? $"#{actor}" : "—")</td>
+                        <td>@entry.At.UtcDateTime.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                        <td>@(entry.Succeeded ? "Başarılı" : "Başarısız")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <nav class="bo-toolbar mt-3" aria-label="İşlem sayfaları">
+            @if (Model.Page > 1) { <a class="btn bo-btn-ghost" asp-action="Audit" asp-route-page="@(Model.Page - 1)" asp-route-success="@Model.Success">Önceki</a> }
+            <span class="bo-toolbar-meta">@Model.Page / @Model.TotalPages</span>
+            @if (Model.Page < Model.TotalPages) { <a class="btn bo-btn-ghost" asp-action="Audit" asp-route-page="@(Model.Page + 1)" asp-route-success="@Model.Success">Sonraki</a> }
+        </nav>
+    }
+}

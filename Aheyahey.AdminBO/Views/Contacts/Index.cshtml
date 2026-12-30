@@ -1,0 +1,55 @@
+@model DtoLayer.Common.PageResult<DtoLayer.Communication.ContactSummary>
+@{
+    ViewData["Title"] = "İletişim mesajları";
+    var handled = ViewData["Handled"] as bool?;
+}
+<div class="bo-page-head">
+    <div>
+        <h1 class="bo-page-title">İletişim mesajları</h1>
+        <p class="bo-page-lede">Önce bekleyen mesajlar, her grupta en yeni mesaj üstte görünür.</p>
+    </div>
+</div>
+<partial name="_ManagementTabs" />
+<form class="bo-toolbar" method="get" asp-action="Index">
+    <label for="handled">Durum</label>
+    <select id="handled" name="handled" class="form-select bo-select">
+        <option value="">Tümü</option>
+        <option value="false" selected="@(handled == false)">Bekleyen</option>
+        <option value="true" selected="@(handled == true)">İşleme alınan</option>
+    </select>
+    <button class="btn bo-btn-ghost" type="submit">Filtrele</button>
+    @if (Model != null) { <span class="bo-toolbar-meta">@Model.TotalCount mesaj</span> }
+</form>
+@if (Model is null)
+{
+    <p class="bo-field-error" role="alert">Mesajlar alınamadı. <a asp-action="Index" asp-route-handled="@handled">Yeniden dene</a></p>
+}
+else if (Model.Items.Count == 0)
+{
+    <p class="bo-card p-4">@(handled == null ? "Henüz iletişim mesajı yok." : "Bu durumda mesaj yok.")</p>
+}
+else
+{
+    <div class="bo-table-wrap bo-results">
+        <table class="bo-table">
+            <thead><tr><th>Konu</th><th>Gönderen</th><th>Geliş (UTC)</th><th>Durum</th><th>İşlem (UTC)</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td class="text-break"><a asp-action="Detail" asp-route-id="@item.Id">@item.Subject</a></td>
+                    <td class="text-break">@item.SenderName</td>
+                    <td>@item.CreatedAt.UtcDateTime.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@(item.HandledById is int actor ? $"İşleme alındı · #{actor}" : "Bekliyor")</td>
+                    <td>@(item.HandledAt?.UtcDateTime.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <nav class="bo-toolbar mt-3" aria-label="Mesaj sayfaları">
+        @if (Model.Page > 1) { <a class="btn bo-btn-ghost" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-handled="@handled">Önceki</a> }
+        <span class="bo-toolbar-meta">@Model.Page / @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages) { <a class="btn bo-btn-ghost" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-handled="@handled">Sonraki</a> }
+    </nav>
+}

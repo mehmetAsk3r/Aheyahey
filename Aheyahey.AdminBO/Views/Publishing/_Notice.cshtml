@@ -1,0 +1,20 @@
+@model DtoLayer.Communication.NoticeRow
+@{
+    var a = Model.Input;
+    var now = DateTimeOffset.UtcNow;
+    var state = a.PublishAt == null ? "Taslak" : a.PublishAt > now ? "Planlandı" : a.ExpiresAt <= now ? "Süresi doldu" : "Yayında";
+}
+<details class="border-top py-3 text-break">
+    <summary class="fw-semibold">@(Model.Id == 0 ? "+ Yeni duyuru" : a.Title)
+        @if (Model.Id != 0) { <span class="bo-card-sub"> · @state · @Model.Read / @Model.Delivered okundu</span> }
+    </summary>
+    <form class="bo-form d-grid gap-2 mt-3" asp-action="Notice" asp-route-id="@Model.Id" method="post">
+        <label>Başlık<input class="form-control" name="Title" value="@a.Title" maxlength="200" required /></label>
+        <label>Duyuru metni<textarea class="form-control" name="Body" rows="4" required maxlength="4000">@a.Body</textarea></label>
+        <div class="row g-2">
+            <label class="col-md-6">Başlangıç (UTC)<input name="PublishAt" type="datetime-local" class="form-control" value="@(a.PublishAt?.UtcDateTime.ToString("yyyy-MM-ddTHH:mm"))" /></label>
+            <label class="col-md-6">Bitiş (UTC)<input name="ExpiresAt" type="datetime-local" class="form-control" value="@(a.ExpiresAt?.UtcDateTime.ToString("yyyy-MM-ddTHH:mm"))" /></label>
+        </div>
+        <button type="submit" class="btn bo-btn-primary">Duyuruyu kaydet</button>
+    </form>
+</details>

@@ -15,6 +15,15 @@ public sealed class AuthService(IAuthRepository repository, ITokenService tokens
         return role is null ? Task.FromResult(false) : repository.RegisterAsync(request, role);
     }
 
+    public Task<AdminChallenge?> BeginAdminAsync(LoginDto request) => repository.BeginAdminAsync(request);
+
+    public async Task<AdminLoginResult?> VerifyAdminAsync(AdminProof proof)
+    {
+        if (await repository.VerifyAdminAsync(proof) is not { } verified) return null;
+        var issued = await IssueAsync(verified.Account, null);
+        return issued == null ? null : new(issued, verified.Codes);
+    }
+
     public async Task<TokenResponseDto?> LoginAsync(LoginDto request)
     {
         var account = await repository.AuthenticateAsync(request);

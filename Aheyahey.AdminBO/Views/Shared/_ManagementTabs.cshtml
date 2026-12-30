@@ -1,0 +1,13 @@
+@{
+    var route = ViewContext.RouteData.Values;
+    var selected = route["controller"]?.ToString() == "Settings" ? route["action"]?.ToString() : route["controller"]?.ToString();
+}
+<nav class="bo-toolbar" aria-label="Yönetim bölümleri">
+    @foreach (var tab in new[] { ("History", "Paket geçmişi"), ("Audit", "İşlem geçmişi"), ("Publishing", "Yayınlar"), ("Contacts", "İletişim"), ("Index", "Ayarlar") })
+    {
+        <a class="btn @(selected == tab.Item1 ? "bo-btn-primary" : "bo-btn-ghost")"
+           aria-current="@(selected == tab.Item1 ? "page" : null)"
+           asp-controller="@(tab.Item1 is "History" or "Publishing" or "Contacts" ? tab.Item1 : "Settings")"
+           asp-action="@(tab.Item1 is "History" or "Publishing" or "Contacts" ? "Index" : tab.Item1)">@tab.Item2</a>
+    }
+</nav>

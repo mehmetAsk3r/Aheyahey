@@ -23,6 +23,18 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
     }
 
     [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(Aheyahey.Shared.HttpSecurity.AccountPolicy)]
+    [HttpPost("admin/start")]
+    [AllowAnonymous]
+    public async Task<ActionResult<AdminChallenge>> StartAdmin(LoginDto request) =>
+        await auth.BeginAdminAsync(request) is { } challenge ? Ok(challenge) : Unauthorized();
+
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(Aheyahey.Shared.HttpSecurity.AccountPolicy)]
+    [HttpPost("admin/verify")]
+    [AllowAnonymous]
+    public async Task<ActionResult<AdminLoginResult>> VerifyAdmin(AdminProof proof) =>
+        await auth.VerifyAdminAsync(proof) is { } result ? Ok(result) : Unauthorized();
+
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(Aheyahey.Shared.HttpSecurity.AccountPolicy)]
     [HttpPost("login")]
     [AllowAnonymous]
     public async Task<ActionResult<TokenResponseDto>> Login(LoginDto request)

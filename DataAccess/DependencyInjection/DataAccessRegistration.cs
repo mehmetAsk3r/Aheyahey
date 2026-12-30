@@ -36,11 +36,14 @@ public static class DataAccessRegistration
         services.AddScoped<IPlaylistRepository, PlaylistRepository>();
         services.AddScoped<ISubscriptionHistoryRepository, SubscriptionHistoryRepository>();
         services.AddScoped<IMemberRepository, MemberRepository>();
+        services.AddScoped<ISettingsRepository, SettingsRepository>();
         services.AddScoped<BusinessLayer.Repositories.Management.IDashboardRepository, DataAccess.Repositories.Management.DashboardRepository>();
         services.AddScoped<IMusicLicenseRepository, MusicLicenseRepository>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IAuthRepository, AuthRepository>();
         services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
+        services.AddScoped<IPublishingRepository, PublishingRepository>();
+        services.AddScoped<IContactRepository, ContactRepository>();
         services.AddScoped<IBannerRepository, BannerRepository>();
         services.AddCatalogCrud();
         return services;

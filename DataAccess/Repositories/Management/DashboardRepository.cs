@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DataAccess.Repositories.Management;
 
-internal sealed class DashboardRepository(AheyaheyContext db) : IDashboardRepository
+internal sealed class DashboardRepository(AheyaheyContext db, ISettingsRepository settings) : IDashboardRepository
 {
     public async Task<DashboardDto> ReadAsync(DateTimeOffset now, CancellationToken ct)
     {
@@ -39,14 +39,15 @@ internal sealed class DashboardRepository(AheyaheyContext db) : IDashboardReposi
             .Select(u => new DashboardActivity(u.FirstName + " " + u.LastName, u.CreatedAt)).ToListAsync(ct);
         var uploads = await db.MediaAssets.OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id).Take(5)
             .Select(m => new DashboardActivity(m.OriginalFileName, m.CreatedAt)).ToListAsync(ct);
+        var recent = (await settings.ReadAsync(ct)).RecentCount;
         var logs = await (from log in db.AuditLogs
                           join actor in db.Users on log.ActorId equals actor.Id into actors
                           from actor in actors.DefaultIfEmpty()
                           orderby log.OccurredAt descending, log.Id descending
                           select new { log.Action, log.OccurredAt, log.Succeeded, actor.UserName })
-                          .Take(5).ToListAsync(ct);
+                          .Take(recent).ToListAsync(ct);
         var actions = logs.Select(x => new DashboardActivity(
-            (x.UserName ?? "Sistem") + " · " + (x.Action == "Subscription.Change" ? "Paket değişikliği" : x.Action)
+            (x.UserName ?? "Sistem") + " · " + SettingsRepository.Label(x.Action)
             + (x.Succeeded ? "" : " (başarısız)"), x.OccurredAt)).ToList();
 
         return new(now, await db.Users.CountAsync(ct), await db.Artists.CountAsync(ct),

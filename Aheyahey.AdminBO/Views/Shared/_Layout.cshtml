@@ -1,7 +1,7 @@
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     // Katalog sekmeleri aynı menüyü kullanır.
-    var section = controller is "Albums" or "Genres" ? "Artists" : controller == "Licenses" ? "Media" : controller;
+    var section = controller is "Albums" or "Genres" ? "Artists" : controller == "Licenses" ? "Media" : controller is "Settings" or "Publishing" or "Contacts" ? "History" : controller;
     var nav = new (string Label, string Icon, string? Controller, string? Action)[]
     {
         ("Genel Bakış", "grid", "Home", "Index"),
@@ -9,7 +9,7 @@
         ("Şarkılar", "music", "Songs", "Index"),
         ("Medya", "upload", "Media", "Index"),
         ("Kullanıcılar", "users", "Users", "Index"),
-        ("Geçmiş", "history", "History", "Index")
+        ("Yönetim", "history", "History", "Index")
     };
     var userName = User.Identity?.IsAuthenticated == true ? User.Identity.Name : null;
 }

@@ -14,15 +14,21 @@ public sealed class AdminAuthClient(IHttpClientFactory factory)
         return client;
     }
 
-    public async Task<TokenResponseDto?> LoginAsync(LoginDto model, CancellationToken ct)
+    public Task<AdminChallenge?> BeginAsync(LoginDto model, CancellationToken ct) =>
+        PostAsync<AdminChallenge>("start", model, ct);
+
+    public Task<AdminLoginResult?> VerifyAsync(AdminProof proof, CancellationToken ct) =>
+        PostAsync<AdminLoginResult>("verify", proof, ct);
+
+    private async Task<T?> PostAsync<T>(string action, object model, CancellationToken ct) where T : class
     {
         using var client = CreateClient();
-        using var result = await client.PostAsJsonAsync("api/auth/login", model, ct);
+        using var result = await client.PostAsJsonAsync("api/auth/admin/" + action, model, ct);
         if (result.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.BadRequest)
             return null;
 
         result.EnsureSuccessStatusCode();
-        return await result.Content.ReadFromJsonAsync<TokenResponseDto>(ct);
+        return await result.Content.ReadFromJsonAsync<T>(ct);
     }
 
     public async Task<AdminSessionDto?> SessionAsync(string token, CancellationToken ct)

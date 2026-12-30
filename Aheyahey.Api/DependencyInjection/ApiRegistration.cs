@@ -65,9 +65,12 @@ public static class ApiRegistration
         services.AddScoped<ISubscriptionHistoryService, SubscriptionHistoryService>();
         services.AddScoped<MemberService>();
         services.AddScoped<BusinessLayer.Services.Management.DashboardService>();
+        services.AddScoped<BusinessLayer.Services.Management.SettingsService>();
         services.AddScoped<IMusicLicenseService, MusicLicenseService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IAnnouncementService, AnnouncementService>();
+        services.AddScoped<PublishingService>();
+        services.AddScoped<ContactService>();
         services.AddScoped<IBannerService, BannerService>();
         return services;
     }

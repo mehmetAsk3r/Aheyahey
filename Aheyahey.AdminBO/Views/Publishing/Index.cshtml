@@ -1,0 +1,77 @@
+@model DtoLayer.Communication.PublishingPage
+@{ ViewData["Title"] = "Yayınlar"; }
+<div class="bo-page-head">
+    <div>
+        <h1 class="bo-page-title">Yayınlar</h1>
+        <p class="bo-page-lede">Duyuru ve banner zamanlarını UTC olarak girin. Bitiş anında yayın kapanır.</p>
+    </div>
+</div>
+<partial name="_ManagementTabs" />
+@if (TempData["Notice"] is string message) { <p class="bo-card p-3" role="status">@message</p> }
+@if (TempData["Error"] is string error) { <p class="bo-field-error" role="alert">@error</p> }
+@if (Model is null)
+{
+    <p role="alert">Yayınlar alınamadı. <a asp-action="Index">Yeniden dene</a></p>
+    return;
+}
+@{ ViewData["Images"] = Model.Images; }
+<nav class="bo-toolbar" aria-label="Yayın türleri">
+    <a class="btn bo-btn-ghost" href="#duyurular">Duyurular</a>
+    <a class="btn bo-btn-ghost" href="#bildirimler">Bildirimler</a>
+    <a class="btn bo-btn-ghost" href="#banner">Banner</a>
+</nav>
+<div class="bo-form-grid">
+    <section class="bo-card p-3 mb-3" id="duyurular">
+        <h2 class="bo-card-title">Duyurular</h2>
+        <p class="bo-card-sub mb-3">Başlangıcı boş bırakırsanız duyuru taslakta kalır. Yayından kaldırmak için iki tarihi de temizleyin.</p>
+        <partial name="_Notice" model="@(new DtoLayer.Communication.NoticeRow(0, new("", "", null, null), 0, 0))" />
+        @foreach (var notice in Model.Notices)
+        {
+            <partial name="_Notice" model="notice" />
+        }
+    </section>
+    <section class="bo-card p-3 mb-3" id="bildirimler">
+        <h2 class="bo-card-title">Kişisel bildirim</h2>
+        <form class="bo-form d-grid gap-2 mt-3" method="post" asp-action="Send">
+            <label>Alıcı kullanıcı numarası<input name="RecipientId" value="@ViewData["Recipient"]" type="number" min="1" required class="form-control" /></label>
+            <label>Başlık<input name="Title" maxlength="200" required class="form-control" /></label>
+            <label>Mesaj<textarea name="Body" rows="3" maxlength="4000" required class="form-control"></textarea></label>
+            <button type="submit" class="btn bo-btn-primary">Bildirim gönder</button>
+        </form>
+        <a class="btn bo-btn-ghost mt-2" asp-controller="Users" asp-action="Index">Kullanıcılar</a>
+    </section>
+</div>
+<section class="bo-card p-3 mb-4" id="banner">
+    <h2 class="bo-card-title">Banner yönetimi</h2>
+    <p class="bo-card-sub mb-3">Küçük sıra numarası önce gösterilir. Aynı sıradaki görseller kayıt numarasına göre dizilir.</p>
+    @if (Model.Images.Count == 0) { <p>Yayına uygun görsel yok. <a asp-controller="Media" asp-action="Index">Medya kütüphanesi</a></p> }
+    else
+    {
+        <partial name="_Banner" model="@(new DtoLayer.Communication.BannerRow(0, new(0, "", null, 0, false, null, null), false))" />
+    }
+    @foreach (var banner in Model.Banners)
+    {
+        <partial name="_Banner" model="banner" />
+    }
+</section>
+<h2 class="bo-card-title mb-3">Gönderilen kişisel bildirimler</h2>
+@if (Model.Messages.Count == 0) { <p class="bo-card p-3">Bu sayfada bildirim yok.</p> }
+else
+{
+    <div class="bo-table-wrap bo-results">
+        <table class="bo-table">
+            <thead><tr><th>Başlık</th><th>Alıcı</th><th>Gönderim (UTC)</th><th>Durum</th></tr></thead>
+            <tbody>
+            @foreach (var row in Model.Messages)
+            {
+                <tr><td class="text-break">@row.Title</td><td>#@row.RecipientId</td><td>@row.CreatedAt.UtcDateTime.ToString("dd.MM.yyyy HH:mm")</td><td>@(row.ReadAt == null ? "Okunmadı" : "Okundu")</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<nav class="bo-toolbar mt-3" aria-label="Yayın sayfaları">
+    @if (Model.Page > 1) { <a class="btn bo-btn-ghost" asp-action="Index" asp-route-page="@(Model.Page - 1)">Önceki</a> }
+    <span>Sayfa @Model.Page</span>
+    @if (Model.HasNext) { <a class="btn bo-btn-ghost" asp-action="Index" asp-route-page="@(Model.Page + 1)">Sonraki</a> }
+</nav>

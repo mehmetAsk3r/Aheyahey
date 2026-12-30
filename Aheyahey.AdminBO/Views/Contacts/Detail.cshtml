@@ -1,0 +1,44 @@
+@model DtoLayer.Communication.ContactDetail
+@{ ViewData["Title"] = "Mesaj detayı"; }
+<div class="bo-page-head">
+    <h1 class="bo-page-title">Mesaj detayı</h1>
+    <a class="btn bo-btn-ghost" asp-action="Index">Mesajlara dön</a>
+</div>
+<partial name="_ManagementTabs" />
+@if (TempData["Notice"] is string notice) { <p class="bo-card p-3" role="status">@notice</p> }
+@if (Model is null)
+{
+    <p class="bo-field-error" role="alert">Mesaj alınamadı. Lütfen tekrar deneyin.</p>
+}
+else
+{
+    var m = Model.Message;
+    <div class="bo-form-grid">
+        <article class="bo-card p-4 text-break">
+            <h2 class="bo-card-title">@m.Subject</h2>
+            <p class="bo-card-sub">@m.SenderName · @Model.Email</p>
+            <p class="bo-card-sub">@m.CreatedAt.UtcDateTime.ToString("dd.MM.yyyy HH:mm") UTC</p>
+            <div class="mt-4">
+                @foreach (var line in Model.Body.ReplaceLineEndings("\n").Split('\n'))
+                {
+                    @line<br />
+                }
+            </div>
+        </article>
+        <aside class="bo-card p-4">
+            @if (m.HandledAt is { } at)
+            {
+                <h2 class="bo-card-title">İşleme alındı</h2>
+                <p class="bo-card-sub">Yönetici #@m.HandledById · @at.UtcDateTime.ToString("dd.MM.yyyy HH:mm") UTC</p>
+            }
+            else
+            {
+                <h2 class="bo-card-title">Bekliyor</h2>
+                <p class="bo-card-sub mb-3">İşleme aldığınızda yönetici numaranız ve işlem zamanı kaydedilir.</p>
+                <form method="post" asp-action="Handle" asp-route-id="@m.Id">
+                    <button class="btn bo-btn-primary" type="submit">İşleme al</button>
+                </form>
+            }
+        </aside>
+    </div>
+}

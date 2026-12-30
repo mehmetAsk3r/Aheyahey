@@ -22,6 +22,42 @@
             </span>
             <span class="bo-brand-name">Aheyahey</span>
         </div>
+        @if (ViewData["Codes"] is string[] codes)
+        {
+            <h1>Kurtarma kodlarınız</h1>
+            <p>Her kod yalnızca bir kez kullanılabilir. Kodları şimdi güvenli bir yerde saklayın. Bu liste tekrar gösterilmez.</p>
+            <ul class="list-unstyled font-monospace text-break small">
+                @foreach (var code in codes) { <li class="mb-1">@code</li> }
+            </ul>
+            <a class="btn bo-btn-primary w-100" href="@ViewData["ReturnUrl"]">Kodları kaydettim, panele geç</a>
+        }
+        else if (ViewData["Ticket"] is string ticket)
+        {
+            <h1>İki adımlı doğrulama</h1>
+            @if (ViewData["Qr"] is string qr)
+            {
+                <p>Google Authenticator veya Microsoft Authenticator ile QR kodunu tarayın.</p>
+                <img class="img-fluid d-block mx-auto mb-2" width="216" alt="Doğrulayıcı kurulumu" src="data:image/png;base64,@qr" />
+                <details class="mb-3"><summary>Elle kurulum anahtarı</summary>
+                    <code class="text-break">@ViewData["SetupKey"]</code>
+                </details>
+            }
+            else
+            {
+                <p>Uygulamadaki altı haneli kodu veya tek kullanımlık kurtarma kodunuzu girin.</p>
+            }
+            @if (!string.IsNullOrEmpty(Model)) { <p role="alert">@Model</p> }
+            <form asp-action="Verify" method="post">
+                <input type="hidden" name="Ticket" value="@ticket" />
+                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                <label for="code">Doğrulama kodu · 5 dakika içinde tamamlayın</label>
+                <input id="code" type="password" name="Code" required maxlength="48" autocomplete="one-time-code" />
+                <button type="submit">Doğrula</button>
+            </form>
+            <a class="d-block mt-3" asp-action="Login">Baştan başla</a>
+        }
+        else
+        {
         <h1>Yönetici girişi</h1>
         @if (!string.IsNullOrEmpty(Model))
         {
@@ -35,6 +71,7 @@
             <input id="password" name="Password" type="password" autocomplete="current-password" maxlength="128" required />
             <button type="submit">Giriş yap</button>
         </form>
+        }
     </main>
 </body>
 </html>

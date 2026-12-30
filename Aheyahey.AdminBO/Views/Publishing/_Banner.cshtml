@@ -1,0 +1,38 @@
+@model DtoLayer.Communication.BannerRow
+@{
+    var b = Model.Input;
+    var now = DateTimeOffset.UtcNow;
+    var state = !b.IsActive ? "Kapalı" : !Model.Approved ? "Onaysız" : b.StartsAt > now ? "Planlandı" : b.EndsAt <= now ? "Süresi doldu" : "Yayında";
+    var images = (List<DtoLayer.Media.MediaOption>)ViewData["Images"]!;
+}
+<details class="border-top py-3 text-break">
+    <summary class="fw-semibold">@(Model.Id == 0 ? "+ Yeni banner" : $"{b.DisplayOrder} · {b.AltText} · {state}")</summary>
+    @if (Model.Approved)
+    {
+        <img class="img-fluid rounded mt-3" width="240" loading="lazy"
+             src="@Url.Action("Preview", "Media", new { id = b.ImageAssetId })" alt="@b.AltText" />
+    }
+    <form class="bo-form mt-3" asp-action="Banner" asp-route-id="@Model.Id" method="post">
+        <div class="row g-3">
+            <label class="col-lg-6">Onaylı görsel
+                <select class="form-select" name="ImageAssetId" required>
+                    <option value="">Görsel seçin</option>
+                    @if (Model.Id != 0 && !Model.Approved) { <option value="@b.ImageAssetId" selected>Onayı kaldırıldı · #@b.ImageAssetId</option> }
+                    @foreach (var image in images)
+                    {
+                        <option value="@image.Id" selected="@(image.Id == b.ImageAssetId)">@image.Name · #@image.Id</option>
+                    }
+                </select>
+            </label>
+            <label class="col-lg-6">Alternatif metin<input class="form-control" name="AltText" maxlength="250" required value="@b.AltText" /></label>
+            <label class="col-md-8">Site içi hedef (isteğe bağlı)<input class="form-control" name="TargetPath" value="@b.TargetPath" placeholder="/Song/Detail/12" maxlength="512" /></label>
+            <label class="col-md-4">Sıra<input class="form-control" name="DisplayOrder" type="number" min="0" max="9999" required value="@b.DisplayOrder" /></label>
+            <label class="col-md-6">Başlangıç (UTC)<input type="datetime-local" class="form-control" name="StartsAt" value="@(b.StartsAt?.UtcDateTime.ToString("yyyy-MM-ddTHH:mm"))" /></label>
+            <label class="col-md-6">Bitiş (UTC)<input type="datetime-local" class="form-control" name="EndsAt" value="@(b.EndsAt?.UtcDateTime.ToString("yyyy-MM-ddTHH:mm"))" /></label>
+        </div>
+        <div class="bo-form-actions mt-3">
+            <label><input name="IsActive" type="checkbox" value="true" checked="@b.IsActive" /> Yayına aç</label>
+            <button class="btn bo-btn-primary" type="submit">Banner kaydet</button>
+        </div>
+    </form>
+</details>

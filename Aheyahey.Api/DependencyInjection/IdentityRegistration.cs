@@ -9,6 +9,7 @@ internal static class IdentityRegistration
 {
     public static IServiceCollection AddApiIdentity(this IServiceCollection services)
     {
+        services.AddDataProtection();
         services.AddIdentityCore<AppUser>(options =>
         {
             options.User.RequireUniqueEmail = true;

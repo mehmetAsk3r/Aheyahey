@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DataAccess.Repositories.Identity;
 
-internal sealed class AuthRepository(AheyaheyContext db, UserManager<AppUser> users,
-    SignInManager<AppUser> signIn) : IAuthRepository
+internal sealed partial class AuthRepository(AheyaheyContext db, UserManager<AppUser> users,
+    SignInManager<AppUser> signIn, Microsoft.AspNetCore.DataProtection.IDataProtectionProvider protection, TimeProvider clock) : IAuthRepository
 {
     public async Task<bool> RegisterAsync(RegisterDto request, string role)
     {
@@ -35,11 +35,12 @@ internal sealed class AuthRepository(AheyaheyContext db, UserManager<AppUser> us
     {
         var key = request.UserNameOrEmail.Trim();
         var user = await users.FindByEmailAsync(key) ?? await users.FindByNameAsync(key);
+        if (user != null && (user.TwoFactorEnabled || await IsAdminAsync(user))) return null;
         var result = user is { IsActive: true }
             ? await signIn.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true)
             : SignInResult.Failed;
         if (result.Succeeded && user != null && await ToAccountAsync(user) is { } account)
-            return account;
+            return account.Roles.Any(IsAdminRole) ? null : account;
 
         db.AuditLogs.Add(new EntityLayer.Entities.Management.AuditLog
         {
@@ -60,12 +61,14 @@ internal sealed class AuthRepository(AheyaheyContext db, UserManager<AppUser> us
 
     private async Task<Account?> ToAccountAsync(AppUser user)
     {
-        if (user.TwoFactorEnabled || user.Email is null || user.UserName is null)
+        if (user.Email is null || user.UserName is null)
             return null;
 
         var roles = (await users.GetRolesAsync(user)).Order(StringComparer.Ordinal).ToArray();
+        var admin = roles.Any(IsAdminRole);
+        if (admin != user.TwoFactorEnabled) return null;
         // Bind both tokens to the current password stamp and role set.
-        var state = user.SecurityStamp + "|" + string.Join("|", roles);
+        var state = user.SecurityStamp + (admin ? "|mfa-v1" : "") + "|" + string.Join("|", roles);
         var version = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(state)));
         return new Account(user.Id, user.UserName, user.Email, roles, version);
     }
