@@ -16,11 +16,13 @@ public sealed class SongsController(ISongService songs, IAuthorizationService au
 {
     [HttpGet]
     [AllowAnonymous]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<ActionResult<IReadOnlyList<SongDto>>> List(
         [FromQuery] PageRequest pagination, [FromQuery] SongFilter filter, CancellationToken cancellationToken)
     {
         var result = await songs.ListAsync(pagination, filter, cancellationToken);
         await authorization.MarkPlayableAsync(User, result.Items);
+        Response.Headers["X-Listener-Authenticated"] = User.Identity?.IsAuthenticated == true ? "1" : "0";
         Response.Headers["X-Total-Count"] = result.TotalCount.ToString();
         Response.Headers["X-Total-Pages"] = result.TotalPages.ToString();
         Response.Headers["X-Page"] = result.Page.ToString();
@@ -86,6 +88,21 @@ public sealed class SongsController(ISongService songs, IAuthorizationService au
             return NoContent();
         }
         finally { receipt.Gate.Release(); }
+    }
+
+    [HttpGet("access"), Authorize]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<ActionResult<SongAccessDto>> Access([FromQuery] int? songId, CancellationToken ct)
+    {
+        var levels = Enum.GetValues<DtoLayer.Subscription.PlanLevel>()
+            .Where(level => User.IsInRole(level.ToString())).ToArray();
+        DtoLayer.Subscription.PlanLevel? current = levels.Length == 1 ? levels[0] : null;
+        if (songId is null) return Ok(new SongAccessDto(current, null, null, false));
+        if (songId <= 0) return BadRequest();
+        var song = await songs.GetByIdAsync(songId.Value, ct);
+        if (song is null) return NotFound();
+        var access = await authorization.AuthorizeAsync(User, song, ListenRequirement.TrackPolicy);
+        return Ok(new SongAccessDto(current, song.Title, song.RequiredLevel, access.Succeeded));
     }
 
     [HttpGet("{id:int:min(1)}")]

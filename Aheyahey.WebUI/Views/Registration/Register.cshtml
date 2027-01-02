@@ -1,0 +1,31 @@
+@model DtoLayer.Identity.RegisterDto
+@{ ViewData["Title"] = "Kayıt ol"; }
+<section class="surface registration">
+    <div class="eyebrow mb-2"><svg><use href="#ic-wave"/></svg>Aheyahey</div>
+    <h1>Hesabını oluştur</h1>
+    @if (ViewData["Error"] is string error) { <p role="alert" class="text-danger">@error</p> }
+    <form action="/Auth/Register" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <label class="col-sm-6">Ad<input asp-for="FirstName" class="form-control" autocomplete="given-name" maxlength="100" required /></label>
+        <label class="col-sm-6">Soyad<input asp-for="LastName" class="form-control" autocomplete="family-name" maxlength="100" required /></label>
+        <label class="col-sm-6">Kullanıcı adı<input asp-for="UserName" class="form-control" autocomplete="username" minlength="3" maxlength="64" pattern="[a-zA-Z0-9._\-]+" required /></label>
+        <label class="col-sm-6">E-posta<input asp-for="Email" type="email" class="form-control" autocomplete="email" maxlength="256" required /></label>
+        <label class="col-sm-6">Parola<input type="password" name="Password" class="form-control" autocomplete="new-password" minlength="12" maxlength="128" required /></label>
+        <label class="col-sm-6">Parola tekrarı<input type="password" name="ConfirmPassword" class="form-control" autocomplete="new-password" minlength="12" maxlength="128" required /></label>
+        <small>En az 12 karakter, büyük ve küçük harf, rakam ve simge kullan.</small>
+        <fieldset class="col-12">
+            <legend class="fs-6">Dinleme paketin</legend>
+            <div class="levels">
+                @foreach (var plan in Enum.GetNames<DtoLayer.Subscription.PlanLevel>())
+                {
+                    <label class="level-choice">
+                        <input type="radio" class="visually-hidden" asp-for="Subscription" value="@plan" id="plan-@plan" required />
+                        <span>@plan</span>
+                    </label>
+                }
+            </div>
+        </fieldset>
+        <div><button class="btn btn-primary w-100">Kayıt Ol</button></div>
+    </form>
+    <p class="mt-3 mb-0">Zaten hesabın var mı? <a href="/Auth/Login">Giriş yap</a></p>
+</section>

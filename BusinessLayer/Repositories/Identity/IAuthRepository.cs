@@ -2,7 +2,7 @@ using DtoLayer.Identity;
 
 namespace BusinessLayer.Repositories.Identity;
 
-public sealed record Account(int Id, string UserName, string Email, string[] Roles, string Version);
+public sealed record Account(int Id, string UserName, string Email, string[] Roles, string Version, string DisplayName);
 
 public interface IAuthRepository
 {

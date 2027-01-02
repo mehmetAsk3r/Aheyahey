@@ -10,7 +10,7 @@ namespace Aheyahey.WebUI.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class PlaybackController(IHttpClientFactory factory) : Controller
 {
-    private const string Cookie = "__Host-Aheyahey.Listener";
+    private const string Cookie = Aheyahey.WebUI.Services.ListenerCookie.Name;
 
     [HttpGet("/Auth/Login")]
     public IActionResult Login(int? songId) => View(songId);
@@ -51,26 +51,61 @@ public sealed class PlaybackController(IHttpClientFactory factory) : Controller
         using var client = Client();
         if (client != null)
         {
-            using var response = await client.PostAsync("api/auth/logout", null, ct);
-            if (!response.IsSuccessStatusCode && response.StatusCode != HttpStatusCode.Unauthorized)
-                return StatusCode(503, "Tarayıcıdan çıkış yapıldı. Sunucu oturumu doğrulanamadı.");
+            client.Timeout = TimeSpan.FromSeconds(3);
+            try
+            {
+                using var response = await client.PostAsync("api/auth/logout", null, ct);
+                if (!response.IsSuccessStatusCode && response.StatusCode != HttpStatusCode.Unauthorized)
+                    TempData["LogoutUnconfirmed"] = true;
+            }
+            catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException && !ct.IsCancellationRequested)
+            {
+                TempData["LogoutUnconfirmed"] = true;
+            }
         }
         return RedirectToAction(nameof(Login));
     }
 
     private HttpClient? Client()
     {
-        if (!Request.Cookies.TryGetValue(Cookie, out var jwt) || string.IsNullOrWhiteSpace(jwt)) return null;
+
         var client = factory.CreateClient(ApiConnection.ClientName);
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", jwt);
+        if (!Services.ListenerCookie.Attach(client, HttpContext)) { client.Dispose(); return null; }
         return client;
     }
 
     [HttpGet("/Auth/AccessDenied")]
-    public IActionResult AccessDenied()
+    public async Task<IActionResult> AccessDenied(int? songId, CancellationToken ct)
     {
-        Response.StatusCode = 403;
-        return View();
+        if (!ModelState.IsValid || songId is <= 0) return BadRequest();
+        using var client = Client();
+        if (client == null) return RedirectToAction(nameof(Login), new { songId });
+        client.Timeout = TimeSpan.FromSeconds(5);
+        try
+        {
+            var path = songId.HasValue ? $"api/songs/access?songId={songId}" : "api/songs/access";
+            using var response = await client.GetAsync(path, ct);
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+                return RedirectToAction(nameof(Login), new { songId });
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                Response.StatusCode = 404;
+                return View("Unavailable", songId.GetValueOrDefault());
+            }
+            response.EnsureSuccessStatusCode();
+            var access = await response.Content.ReadFromJsonAsync<SongAccessDto>(ct)
+                ?? throw new System.Text.Json.JsonException();
+            if (access.CanPlay && songId.HasValue)
+                return RedirectToAction(nameof(Detail), new { id = songId.Value });
+            Response.StatusCode = 403;
+            return View(access);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException ||
+                                   ex is OperationCanceledException && !ct.IsCancellationRequested)
+        {
+            Response.StatusCode = 503;
+            return View();
+        }
     }
 
     [HttpGet("/Song/Detail/{id:int:min(1)}")]
@@ -79,15 +114,36 @@ public sealed class PlaybackController(IHttpClientFactory factory) : Controller
         var page = Request.GetTypedHeaders().Accept?.Any(x => x.MediaType == "text/html") == true
             && Request.Headers["Sec-Fetch-Mode"] != "cors" && Request.Headers["X-Requested-With"] != "XMLHttpRequest";
         using var client = Client();
-        using var result = client == null ? new HttpResponseMessage(HttpStatusCode.Unauthorized)
-            : await client.GetAsync($"api/songs/{id}", ct);
-        if (page && result.StatusCode == HttpStatusCode.Unauthorized)
-            return RedirectToAction(nameof(Login), new { songId = id });
-        if (page && result.StatusCode == HttpStatusCode.Forbidden)
-            return RedirectToAction(nameof(AccessDenied));
-        if (!result.IsSuccessStatusCode) return StatusCode((int)result.StatusCode);
-        var song = await result.Content.ReadFromJsonAsync<SongDto>(ct);
-        return page ? View(song) : Json(song);
+        if (client == null)
+            return page ? RedirectToAction(nameof(Login), new { songId = id }) : Unauthorized();
+
+        client.Timeout = TimeSpan.FromSeconds(5);
+        try
+        {
+            using var result = await client.GetAsync($"api/songs/{id}", ct);
+            if (result.StatusCode == HttpStatusCode.Unauthorized)
+                return page ? RedirectToAction(nameof(Login), new { songId = id }) : Unauthorized();
+            if (result.StatusCode == HttpStatusCode.Forbidden)
+                return page ? RedirectToAction(nameof(AccessDenied), new { songId = id }) : StatusCode(403);
+            if (result.StatusCode == HttpStatusCode.NotFound) return Unavailable(404);
+            if (!result.IsSuccessStatusCode) return Unavailable(503);
+            var song = await result.Content.ReadFromJsonAsync<SongDto>(ct);
+            if (song == null) return Unavailable(503);
+            return page ? View(song) : Json(song);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException ||
+                                   ex is OperationCanceledException && !ct.IsCancellationRequested)
+        {
+            return Unavailable(503);
+        }
+
+        IActionResult Unavailable(int status)
+        {
+            if (!page) return StatusCode(status);
+            Response.StatusCode = status;
+            ViewData["SkipCatalog"] = status == 503;
+            return View("Unavailable", id);
+        }
     }
 
     [HttpPost("/Song/Playback/{id:int:min(1)}"), ValidateAntiForgeryToken]

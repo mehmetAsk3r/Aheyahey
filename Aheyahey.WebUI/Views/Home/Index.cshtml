@@ -1,16 +1,47 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-@inject Aheyahey.Shared.ApiConnection Api
-@if (!await Api.IsAvailableAsync(Context.RequestAborted))
-{
-    <div class="alert alert-warning" role="alert">
-        API bağlantısı kurulamadı. Lütfen biraz sonra tekrar deneyin.
+@model DiscoveryPage
+@{ ViewData["Title"] = "Keşfet"; }
+<section id="hero" class="hero" aria-labelledby="scene-title" data-scene="0">
+    <div class="panorama"><div class="landscape dusk"></div></div>
+    <div class="sky" aria-hidden="true"></div>
+    <div class="intro">
+        <div class="eyebrow"><svg><use href="#ic-wave"/></svg> <span>Günün atmosferi</span></div>
+        <h1 id="scene-title" aria-live="polite">Geceye Dal</h1>
+        <p>Şehrin ışıkları, gecenin ritmi.</p>
+        <div class="d-flex align-items-center gap-3">
+            <button class="cta" id="listen"><svg><use href="#ic-play"/></svg><span>Dinlemeye başla</span></button>
+            <button id="expand" class="circle" aria-label="Odak modunu aç" title="Odak modu"><svg><use href="#ic-expand"/></svg></button>
+        </div>
     </div>
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+    <canvas id="spectrum" width="960" height="128" aria-hidden="true"></canvas>
+    <div class="scene-nav">
+        <span class="counter"><b>01</b> / 05</span>
+        <button class="circle" id="back" aria-label="Önceki atmosfer"><svg><use href="#ic-left"/></svg></button>
+        <button class="circle" id="forward" aria-label="Sonraki atmosfer"><svg><use href="#ic-right"/></svg></button>
+    </div>
+</section>
+<section id="scenes" aria-labelledby="moods">
+    <div class="section-head"><h2 id="moods">Atmosferini seç</h2>
+        <button id="surprise"><svg><use href="#ic-shuffle"/></svg>Beni şaşırt</button>
+    </div>
+    <div class="moods row row-cols-2 row-cols-lg-4 g-3">
+        @foreach (var (key, name, line) in new[] {
+            ("dusk", "Geceye Dal", "Şehrin ışıkları, gecenin ritmi."),
+            ("sea", "Okyanus", "Dalgaların arasında bir nefes al."),
+            ("road", "Yolculuk", "Güneş batana kadar yol senin."),
+            ("rain", "Yağmur", "Şehrin telaşı damlalara karışsın."),
+            ("space", "Kozmik", "Yıldızların arasında süzül.") })
+        {
+            <div class="col" hidden="@(key == "dusk")">
+                <button class="mood" data-key="@key" data-line="@line">
+                    <span class="landscape @key"></span><strong>@name</strong>
+                    <svg><use href="#ic-arrow"/></svg>
+                </button>
+            </div>
+        }
+    </div>
+</section>
+<section id="catalog" aria-label="Müzik kataloğu">
+    <partial name="_Catalog" model="Model" />
+</section>
+@section Scripts { <script src="~/js/catalog.js" asp-append-version="true"></script> }
+@section Styles { <link rel="stylesheet" href="~/css/record.css" asp-append-version="true" /> }

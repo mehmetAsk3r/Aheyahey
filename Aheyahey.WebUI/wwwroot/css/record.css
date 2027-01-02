@@ -1,0 +1,143 @@
+.record-nav, .record-nav > *, .record-meta, .record-album, .record-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.record-nav {
+  justify-content: space-between;
+  margin: 0 0 20px;
+  color: #cbc6d6;
+  font-size: 14px;
+  font-weight: 700;
+}
+.record-nav > * { gap: 7px; padding: 8px 0; }
+.record-nav > *:hover { color: var(--accent); }
+.record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6%;
+  align-items: center;
+  min-height: min(64vh, 710px);
+  background: #291a2d;
+  border-radius: 30px;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(44px, 5vh, 68px) 5.5% clamp(62px, 8vh, 96px);
+  box-shadow: inset 0 0 0 1px #ffffff12;
+}
+.record-light, .record::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.record-light {
+  z-index: -3;
+  object-fit: cover;
+  transform: scale(1.08);
+  filter: blur(55px) saturate(2);
+}
+.record::before {
+  content: '';
+  z-index: -2;
+  background: linear-gradient(105deg, #130d2130, #110d1bd1 80%),
+    linear-gradient(0deg,#100b19cc,transparent 58%);
+}
+.turntable { position: relative; isolation: isolate; margin: 2% 0; }
+.sleeve, .vinyl {
+  display: block;
+  width: 72%;
+  aspect-ratio: 1;
+  box-shadow: 0 24px 40px #06040f80;
+}
+.sleeve { object-fit: cover; border-radius: 10px; outline: 1px solid #ffffff25; }
+.vinyl {
+  position: absolute;
+  width: 70%;
+  top: 1.4%;
+  right: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid #131119;
+  background: repeating-radial-gradient(circle,#ffffff0d 0 1px, transparent 1px 3px),
+    conic-gradient(#101015, #464451 12%, #09090c 24%, #18171c 42%, #555460 54%, #09090c 66%, #21202b 84%, #101015);
+}
+.vinyl img { width: 35%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 5px solid #07070b; }
+.vinyl::after {
+  content: '';
+  position: absolute;
+  width: 3%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #110f17;
+  border: 1px solid #ffffff8a;
+}
+.record-copy { overflow-wrap: anywhere; min-width: 0; }
+.record-meta { gap: 18px; }
+.record h1 { font-size: clamp(34px, 3.55vw, 60px); line-height: 1.12; margin: 22px 0 18px; text-wrap: balance; }
+.performer { font-weight: 700; font-size: clamp(18px, 1.55vw, 26px); margin-bottom: 10px; }
+.record-album { font-size: 14px; color: #e4dfea; gap: 9px; }
+.record-album time { white-space: nowrap; }
+.record-album time::before { content: '·'; margin-right: 9px; }
+.record-actions { margin-top: 34px; flex-wrap: wrap; }
+.record-actions .cta { padding: 0 22px; white-space: nowrap; }
+.skip { position: relative; width: 44px; height: 44px; }
+.skip svg { width: 26px; height: 26px; stroke-width: 1.4; }
+.skip[data-skip="10"] svg { transform: scaleX(-1); }
+.skip span { position: absolute; font-size: 10px; font-weight: 800; top: 15px; }
+.speed select {
+  border-radius: 24px;
+  padding: 0 8px;
+  height: 43px;
+  font: inherit;
+  font-size: 13px;
+  background: #17141e99;
+  color: white;
+  border: 1px solid #ffffff4d;
+  cursor: pointer;
+}
+.speed option { background: #211b2b; }
+#record-spectrum {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 58px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .4s;
+}
+.record.spinning #record-spectrum { opacity: .48; }
+.thumb .record-thumb { width: 100%; height: 100%; object-fit: cover; }
+@keyframes spin-vinyl { to { transform: rotate(360deg); } }
+@keyframes slide-record { from { right: 26%; } to { right: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .vinyl {
+    animation: slide-record 1.1s cubic-bezier(.16,.76,.36,1) both, spin-vinyl 7s linear infinite;
+    animation-play-state: running, paused;
+  }
+  .spinning .vinyl { animation-play-state: running, running; }
+  .record-copy { animation: reveal .6s ease-out; }
+}
+@media (max-width: 980px) {
+  .record { padding-inline: 4%; gap: 4%; grid-template-columns: 43% 53%; }
+  .record-actions { gap: 8px; }
+}
+@media (max-width: 760px) {
+  .record { display: block; padding: 32px 5% 48px; border-radius: 22px; text-align: center; }
+  .turntable { width: min(96%, 365px); margin: 0 auto 30px; }
+  .record-nav { font-size: 13px; margin-bottom: 10px; }
+  .record h1 { font-size: clamp(25px, 6vw, 38px); margin: 14px 0; }
+  .record-meta, .record-album, .record-actions { justify-content: center; }
+  .record-album { font-size: 12px; }
+  .record-actions { margin-top: 22px; }
+  .record-actions .cta { padding-inline: 15px; font-size: 14px; min-height: 44px; gap: 6px; }
+  #record-spectrum { height: 36px; }
+}
+@media (max-width: 390px) {
+  .record-actions .cta { width: 100%; justify-content: center; }
+}

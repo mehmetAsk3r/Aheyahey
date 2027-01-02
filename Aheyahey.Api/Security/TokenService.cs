@@ -19,6 +19,7 @@ internal sealed class TokenService(SigningCredentials signing) : ITokenService
         {
             new(ClaimTypes.NameIdentifier, account.Id.ToString()),
             new(ClaimTypes.Name, account.UserName),
+            new("display_name", account.DisplayName),
             new(ClaimTypes.Email, account.Email),
             new(Session, sessionId.ToString()),
             new(Version, account.Version),

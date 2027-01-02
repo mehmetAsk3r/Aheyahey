@@ -1,50 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Aheyahey.WebUI</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#100f16" />
+    <title>@ViewData["Title"] · Aheyahey</title>
+    <link rel="icon" href="~/art/mark.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Aheyahey.WebUI.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Aheyahey.WebUI</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Aheyahey.WebUI - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <partial name="_Symbols" />
+    <a class="visually-hidden-focusable" href="#content">İçeriğe geç</a>
+    <header class="top">
+        <div class="frame bar">
+            <a class="brand" href="/"><img src="~/art/mark.svg" width="39" height="39" alt="" />Aheyahey</a>
+            <nav aria-label="Ana menü">
+                <a class="discover" href="/" aria-current="@(Context.Request.Path == "/" ? "page" : null)">Keşfet</a>
+                <a href="/#scenes">Atmosferler</a>
+                <a href="/#catalog">Şarkılar</a>
+            </nav>
+            <button class="finder" data-search aria-label="Şarkı veya sanatçı ara"><svg><use href="#ic-search"/></svg><span>Şarkı veya sanatçı ara</span><kbd>Ctrl K</kbd></button>
+            @await Component.InvokeAsync("Profile", new { offline = ViewData.Model is DiscoveryPage { Offline: true } })
         </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    </header>
+    <main class="frame" id="content">@RenderBody()</main>
+    @await Component.InvokeAsync("Player", new { current = ViewData.Model as DtoLayer.Catalog.SongDto, catalog = ViewData.Model as DiscoveryPage })
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/playback.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

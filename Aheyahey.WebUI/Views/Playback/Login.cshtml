@@ -1,7 +1,13 @@
 @model int?
 @{ ViewData["Title"] = "Dinleyici girişi"; }
-<section class="card mx-auto p-4 shadow-sm" style="max-width:28rem">
+<section class="surface">
     <h1 class="h3">Dinleyici girişi</h1>
+    @if (TempData["LogoutUnconfirmed"] is true)
+    {
+        ViewData["SkipCatalog"] = true;
+        <p role="alert">Bu tarayıcıdan çıkış yapıldı. Sunucudaki oturumun kapatıldığı doğrulanamadı.</p>
+    }
+    @if (TempData["Registered"] is true) { <p role="status">Hesabın hazır. Şimdi giriş yapabilirsin.</p> }
     <form method="post" action="/Auth/Login">
         @Html.AntiForgeryToken()
         <input type="hidden" name="songId" value="@Model" />
@@ -10,6 +16,7 @@
         <input class="form-control mb-3" id="user" name="UserNameOrEmail" autocomplete="username" required />
         <label class="form-label" for="password">Parola</label>
         <input class="form-control mb-3" id="password" type="password" name="Password" autocomplete="current-password" required />
-        <button class="btn btn-primary">Giriş yap</button>
+        <button class="btn btn-primary w-100">Giriş yap</button>
     </form>
+    <p class="mt-4 mb-0">Hesabın yok mu? <a href="/Auth/Register">Kayıt Ol</a></p>
 </section>

@@ -1,0 +1,108 @@
+@model DiscoveryPage
+@using DtoLayer.Subscription
+@using DtoLayer.Catalog
+@{
+    var sorts = new[] { (SongSort.Popular, "En çok dinlenen"), (SongSort.Newest, "En yeni"),
+        (SongSort.Title, "Şarkı adı"), (SongSort.Artist, "Sanatçı"), (SongSort.Album, "Albüm") };
+}
+<div class="catalog-body">
+    <div class="section-head">
+        <h2 tabindex="-1">Müzik kataloğu</h2>
+        @if (!Model.Offline) { <small role="status">@Model.Total şarkı</small> }
+    </div>
+    <form method="get" action="/#catalog" class="catalog-form">
+        <div class="levels" role="group" aria-label="Paket filtresi">
+            @foreach (var value in new PlanLevel?[] { null, PlanLevel.Free, PlanLevel.Standard, PlanLevel.Premium, PlanLevel.Diamond })
+            {
+                <label class="level-choice">
+                    <input class="visually-hidden" type="radio" name="plan" value="@(value?.ToString() ?? "")" checked="@(Model.Plan == value)" />
+                    <span>@(value?.ToString() ?? "Tümü")</span>
+                </label>
+            }
+        </div>
+        <div class="catalog-tools">
+            <label class="catalog-search">
+                <svg><use href="#ic-search"/></svg>
+                <input type="search" name="q" value="@Model.Query" maxlength="150" aria-label="Katalogda ara" placeholder="Şarkı, sanatçı, albüm veya tür" />
+            </label>
+            <select name="sort" aria-label="Sıralama" class="form-select">
+                @foreach (var (value, label) in sorts)
+                {
+                    <option value="@value" selected="@(value == Model.Sort)">@label</option>
+                }
+            </select>
+            <button type="submit" class="catalog-go">Ara</button>
+        </div>
+    </form>
+    @if (Model.Offline)
+    {
+        <div class="catalog-empty" role="alert">Kataloğa bağlanamadık. <a href="/#catalog">Tekrar dene</a></div>
+    }
+    else if (Model.Songs.Count == 0)
+    {
+        <div class="catalog-empty">
+            <svg><use href="#ic-disc"/></svg>
+            @if (Model.Filtered)
+            {
+                <strong>Bu seçimle eşleşen şarkı yok.</strong><a href="/#catalog">Filtreleri temizle</a>
+            }
+            else
+            {
+                <strong>Henüz yayında şarkı yok.</strong><span>Yayın onayı alan parçalar burada görünecek.</span>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="song-list">
+            <div class="song-grid song-head" aria-hidden="true">
+                <span>Şarkı ve sanatçı</span><span class="album">Albüm</span><span>Paket</span><span>Süre</span>
+            </div>
+            @foreach (var song in Model.Songs)
+            {
+                var duration = $"{(int)song.Duration.TotalMinutes}:{song.Duration.Seconds:00}";
+                <article class="song-grid song-row" data-id="@song.Id" data-album="@song.AlbumId" data-duration="@((int)song.Duration.TotalSeconds)">
+                    <a class="song-meta" href="/Song/Detail/@song.Id" aria-label="@song.Title · Şarkı detayı">
+                        <img loading="lazy" decoding="async" width="56" height="56" src="/catalog/cover/@song.AlbumId" alt="@song.AlbumTitle albüm kapağı" />
+                        <div class="info"><strong title="@song.Title">@song.Title</strong><small>@song.ArtistName</small></div>
+                    </a>
+                    <span class="album" title="@song.AlbumTitle">@song.AlbumTitle</span>
+                    <span class="tier tier-@song.RequiredLevel">@song.RequiredLevel</span>
+                    <time>@duration</time>
+                    @switch (Model.ActionFor(song))
+                    {
+                        case "login":
+                            <a class="song-action login-action" href="/Auth/Login?songId=@song.Id" aria-label="@song.Title için giriş yap">
+                                <svg><use href="#ic-user"/></svg>Giriş Yap
+                            </a>
+                            break;
+                        case "locked":
+                            <button class="song-action lock-action" aria-haspopup="dialog" aria-label="@song.Title için kilidi aç">
+                                <svg><use href="#ic-lock"/></svg>Kilidi Aç
+                            </button>
+                            break;
+                        default:
+                            <button class="song-action song-start" aria-label="@song.Title çal">
+                                <svg><use href="#ic-play"/></svg><span>Çal</span>
+                            </button>
+                            break;
+                    }
+                </article>
+            }
+        </div>
+        @if (Model.Pages > 1)
+        {
+            <nav class="catalog-pages" aria-label="Katalog sayfaları">
+                @foreach (var pageNumber in new[] { Model.Page - 1, Model.Page, Model.Page + 1 })
+                {
+                    if (pageNumber == Model.Page) { <span>@Model.Page / @Model.Pages</span> }
+                    else if (pageNumber > 0 && pageNumber <= Model.Pages)
+                    {
+                        <a asp-action="Index" asp-route-page="@pageNumber" asp-route-sort="@Model.Sort" asp-route-plan="@Model.Plan"
+                           asp-route-q="@Model.Query" asp-fragment="catalog">@(pageNumber < Model.Page ? "Önceki" : "Sonraki")</a>
+                    }
+                }
+            </nav>
+        }
+    }
+</div>

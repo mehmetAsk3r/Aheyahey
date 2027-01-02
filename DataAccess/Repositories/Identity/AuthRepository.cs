@@ -70,7 +70,7 @@ internal sealed partial class AuthRepository(AheyaheyContext db, UserManager<App
         // Bind both tokens to the current password stamp and role set.
         var state = user.SecurityStamp + (admin ? "|mfa-v1" : "") + "|" + string.Join("|", roles);
         var version = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(state)));
-        return new Account(user.Id, user.UserName, user.Email, roles, version);
+        return new Account(user.Id, user.UserName, user.Email, roles, version, $"{user.FirstName} {user.LastName}".Trim());
     }
 
     public async Task<long?> SaveSessionAsync(int userId, byte[] hash, DateTimeOffset now,

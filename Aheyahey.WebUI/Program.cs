@@ -3,6 +3,8 @@ Aheyahey.Shared.HttpSecurity.AddHttpSecurity(builder, 10);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<Aheyahey.WebUI.Services.DiscoveryClient>();
 Aheyahey.Shared.ApiConnection.Register(builder);
 
 var app = builder.Build();

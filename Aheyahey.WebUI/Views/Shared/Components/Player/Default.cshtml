@@ -1,0 +1,67 @@
+@model List<DtoLayer.Catalog.SongDto>
+@{ var access = (DiscoveryPage)ViewData["Access"]!; var first = Model.FirstOrDefault(); var empty = ViewData["Offline"] is true ? "Kataloğa ulaşılamıyor" : "Henüz yayın yok"; }
+<dialog id="library" aria-labelledby="queue-title">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 id="queue-title">Şarkılar</h2>
+        <button class="icon" aria-label="Kapat" id="dismiss"><svg><use href="#ic-close"/></svg></button>
+    </div>
+    <input id="query" type="search" class="form-control mb-3" aria-label="Listedeki şarkıları ara" placeholder="Şarkı veya sanatçı ara" />
+    <p id="no-results" role="status" hidden>Bu aramayla eşleşen parça yok.</p>
+    @if (first == null) { <p class="empty-queue">@empty. <a href="/">Yenile</a></p> }
+    @foreach (var song in Model)
+    {
+        var action = access.ActionFor(song);
+        var icon = action switch { "login" => "user", "locked" => "lock", _ => "play" };
+        <button class="track" data-album="@song.AlbumId" data-action="@action" data-id="@song.Id" data-duration="@((int)song.Duration.TotalSeconds)">
+            <svg><use href="#ic-@icon"/></svg>
+            <span class="info"><strong>@song.Title</strong><small>@song.ArtistName</small></span>
+            <small class="tier">@song.RequiredLevel</small>
+            <span class="track-action">@(action == "play" ? "Çal" : action == "locked" ? "Kilidi Aç" : "Giriş Yap")</span>
+        </button>
+    }
+</dialog>
+<dialog id="unlock" aria-labelledby="unlock-title">
+    <form method="dialog">
+        <button class="icon float-end" aria-label="Kapat"><svg><use href="#ic-close"/></svg></button>
+        <div class="eyebrow mb-3"><svg><use href="#ic-lock"/></svg>Paket erişimi</div>
+        <h2 id="unlock-title" class="text-break"></h2>
+        <p class="my-4">Bu şarkıyı dinlemek için gereken en düşük paket <strong></strong>.
+            Paket değişikliği için bir yöneticiyle iletişime geçebilirsin.</p>
+        <a class="cta text-decoration-none" href="/Auth/AccessDenied">Paketleri karşılaştır</a>
+    </form>
+</dialog>
+<dialog id="playback-error" aria-labelledby="failure-title" aria-describedby="failure-message">
+    <div class="eyebrow mb-3"><svg aria-hidden="true"><use href="#ic-wave"/></svg> Aheyahey</div>
+    <h2 id="failure-title" class="text-break"></h2>
+    <p id="failure-message" class="my-4"></p>
+    <div class="d-flex align-items-center flex-wrap gap-3">
+        <button type="button" class="cta" id="recover"></button>
+        <button type="button" class="btn btn-outline-light rounded-pill" id="dismiss-error">Kapat</button>
+    </div>
+</dialog>
+<footer id="player" aria-label="Müzik oynatıcı">
+    @Html.AntiForgeryToken()
+    <audio preload="none"></audio>
+    <div class="frame deck">
+        <button class="now" data-library aria-label="Çalma sırasını aç">
+            <span class="thumb"><span class="landscape dusk"></span></span>
+            <span class="info"><strong>@(first?.Title ?? empty)</strong><small>@(first?.ArtistName ?? "Aheyahey")</small></span>
+        </button>
+        <div class="center">
+            <div class="keys">
+                <button class="icon" id="shuffle" aria-label="Karışık çal" aria-pressed="false"><svg><use href="#ic-shuffle"/></svg></button>
+                <button class="icon" id="previous" aria-label="Önceki parça"><svg><use href="#ic-prev"/></svg></button>
+                <button class="circle" id="toggle" aria-label="Oynat"><svg><use href="#ic-play"/></svg></button>
+                <button class="icon" id="next" aria-label="Sonraki parça"><svg><use href="#ic-next"/></svg></button>
+                <button class="icon" id="repeat" aria-label="Parçayı tekrarla" aria-pressed="false"><svg><use href="#ic-loop"/></svg></button>
+            </div>
+            <div class="timeline"><time>0:00</time><input type="range" id="seek" min="0" max="1" value="0" step="0.1" disabled aria-label="Çalma konumu" /><time>0:00</time></div>
+        </div>
+        <div class="extras">
+            <button class="icon" data-library aria-label="Çalma sırası"><svg><use href="#ic-queue"/></svg></button>
+            <button class="icon" id="mute" aria-label="Sessize al"><svg><use href="#ic-sound"/></svg></button>
+            <input id="volume" type="range" min="0" max="1" value="0.8" step="0.01" aria-label="Ses düzeyi" />
+        </div>
+    </div>
+    <p id="notice" role="status" aria-atomic="true"></p>
+</footer>

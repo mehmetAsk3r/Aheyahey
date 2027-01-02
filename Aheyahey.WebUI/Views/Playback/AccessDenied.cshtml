@@ -1,4 +1,51 @@
-@{ ViewData["Title"] = "Paket yükseltme"; }
-<h1>Bu içeriği dinlemek için paketinizi yükseltin</h1>
-<p>Mevcut aboneliğiniz bu şarkıyı kapsamıyor.</p>
-<a href="/">Ana sayfaya dön</a>
+@using DtoLayer.Subscription
+@model DtoLayer.Catalog.SongAccessDto
+@{
+    ViewData["Title"] = "Paket erişimi";
+    var plans = Enum.GetValues<PlanLevel>();
+}
+@section Styles { <link rel="stylesheet" href="~/css/plans.css" asp-append-version="true" /> }
+<section class="plans" aria-labelledby="plans-title">
+    <div class="eyebrow"><svg><use href="#ic-lock"/></svg> Paket erişimi</div>
+    @if (Model is null)
+    {
+        <h1 id="plans-title">Paket bilgilerine ulaşılamıyor</h1>
+        <p role="alert">Bağlantını kontrol edip tekrar dene.</p>
+        <a class="me-3" href="@Context.Request.Path@Context.Request.QueryString">Tekrar dene</a>
+    }
+    else
+    {
+        <h1 id="plans-title">@(Model.Title ?? "Paketleri karşılaştır")</h1>
+        <p>Mevcut paketin <strong>@(Model.Current?.ToString() ?? "belirlenemedi")</strong>.
+            @if (Model.Required is { } minimum)
+            {
+                <span>Bu şarkı için en az <strong>@minimum</strong> gerekiyor.</span>
+            }
+        </p>
+        <div class="plan-grid">
+            @foreach (var plan in plans)
+            {
+                var current = plan == Model.Current;
+                var required = plan == Model.Required;
+                <article class="plan-card @(required ? "minimum" : current ? "current" : "")">
+                    <div class="plan-bars" aria-hidden="true">
+                        @foreach (var level in plans) { <i class="@(level <= plan ? "filled" : "")"></i> }
+                    </div>
+                    <h2>@plan</h2>
+                    <small>@(current ? "Mevcut paketin" : required ? "Gereken paket" : "Dinleme paketi")</small>
+                    <ul>
+                        @foreach (var level in plans)
+                        {
+                            <li class="@(level > plan ? "excluded" : "")">
+                                <b aria-hidden="true">@(level <= plan ? "✓" : "−")</b> @level
+                                <span class="visually-hidden">@(level <= plan ? "dahil" : "dahil değil")</span>
+                            </li>
+                        }
+                    </ul>
+                </article>
+            }
+        </div>
+        <p>Paketini yükseltmek için bir yöneticiyle iletişime geçebilirsin.</p>
+    }
+    <a class="cta text-decoration-none" href="/#catalog"><svg><use href="#ic-left"/></svg> Keşfet’e dön</a>
+</section>

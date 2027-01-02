@@ -1,0 +1,11 @@
+@model int
+@{
+    var missing = Context.Response.StatusCode == 404;
+    ViewData["Title"] = missing ? "Şarkı bulunamadı" : "Şarkıya ulaşılamıyor";
+}
+<section class="surface">
+    <h1>@ViewData["Title"]</h1>
+    <p role="status">@(missing ? "Bu şarkı kaldırılmış veya henüz yayına açılmamış olabilir." : "Müzik hizmetine şu anda bağlanamıyoruz. Biraz sonra tekrar dene.")</p>
+    @if (!missing) { <a class="me-3" href="/Song/Detail/@Model">Tekrar dene</a> }
+    <a href="/#catalog">Kataloğa dön</a>
+</section>

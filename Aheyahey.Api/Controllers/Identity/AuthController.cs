@@ -58,6 +58,7 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
     {
         id = User.FindFirstValue(ClaimTypes.NameIdentifier),
         userName = User.Identity!.Name,
+        displayName = User.FindFirstValue("display_name") ?? User.Identity.Name,
         email = User.FindFirstValue(ClaimTypes.Email),
         roles = User.FindAll(ClaimTypes.Role).Select(x => x.Value)
     });

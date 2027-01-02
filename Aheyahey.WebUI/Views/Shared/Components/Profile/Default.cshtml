@@ -1,0 +1,44 @@
+@model ProfileMenu
+@{ var listener = Model.Listener; }
+@if (listener is null && !Model.Unavailable)
+{
+    <div class="guest-links">
+        <a class="signup" href="/Auth/Register">Kayıt Ol</a>
+        <a class="account" href="/Auth/Login"><svg><use href="#ic-user"/></svg>Giriş yap</a>
+    </div>
+}
+else
+{
+    <div class="dropdown listener">
+        <button type="button" class="profile-toggle dropdown-toggle" data-bs-toggle="dropdown"
+                aria-expanded="false" aria-label="Hesap menüsü · @(listener?.Name ?? "Profil alınamadı")">
+            <span class="avatar">@(listener?.Initials ?? "?")</span>
+            <span class="profile-name">@(listener?.Name ?? "Hesabım")</span>
+            @if (listener?.Plan is { } plan) { <span class="tier tier-@plan">@plan</span> }
+        </button>
+        <div class="dropdown-menu dropdown-menu-end profile-panel">
+            @if (listener is not null)
+            {
+                <div class="profile-head">
+                    <span class="avatar">@listener.Initials</span>
+                    <div class="info"><strong>@listener.Name</strong><small>@@@listener.UserName</small></div>
+                </div>
+                <div class="profile-plan">
+                    Abonelik
+                    @if (listener.Plan is { } level) { <span class="tier tier-@level">@level</span> }
+                    else { <small>Paket doğrulanamadı</small> }
+                </div>
+            }
+            else
+            {
+                <p role="status">Profil bilgileri şu an alınamıyor.</p>
+            }
+            <a class="profile-link" href="/#catalog"><svg><use href="#ic-disc"/></svg>Müzik kataloğu</a>
+            <a class="profile-link" href="/Home/Privacy"><svg><use href="#ic-lock"/></svg>Gizlilik</a>
+            <form action="/Auth/Logout" method="post">
+                @Html.AntiForgeryToken()
+                <button class="profile-link exit"><svg><use href="#ic-exit"/></svg>Çıkış yap</button>
+            </form>
+        </div>
+    </div>
+}
